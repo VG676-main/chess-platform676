@@ -24,6 +24,7 @@ describe("bot catalog", () => {
     for (const [id, elo] of required) {
       const character = getCharacter(id);
       assert.equal(character?.targetElo, elo);
+      if (id === "legend") assert.equal(character?.name, "Magnus Invincible");
     }
     assert.deepEqual(
       characters.map((item) => item.targetElo),
