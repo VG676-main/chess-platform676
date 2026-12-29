@@ -558,7 +558,7 @@ export async function acceptInvite(
         kind: "your_turn",
         body: "Партия началась. Ваш ход белыми.",
         email: white.email,
-        subject: "Ваш ход в партии Kaissa",
+        subject: "Ваш ход в партии Larpchess",
       });
 
       return { matchId: match.id };
@@ -790,7 +790,7 @@ export async function playMatchMove(
             kind: "game_over",
             body: text,
             email: white.email,
-            subject: "Партия Kaissa завершена",
+            subject: "Партия Larpchess завершена",
           });
           await notify(tx, {
             accountId: black.id,
@@ -798,7 +798,7 @@ export async function playMatchMove(
             kind: "game_over",
             body: text,
             email: black.email,
-            subject: "Партия Kaissa завершена",
+            subject: "Партия Larpchess завершена",
           });
         }
         return { matchId };
@@ -822,7 +822,7 @@ export async function playMatchMove(
           kind: "your_turn",
           body: `${account.nickname} сделал ход. Теперь ваша очередь.`,
           email: next.email,
-          subject: "Ваш ход в партии Kaissa",
+          subject: "Ваш ход в партии Larpchess",
         });
       }
       return { matchId };

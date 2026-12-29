@@ -90,7 +90,7 @@ export function BotLobby({
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="eyebrow">Игра с ботом</p>
-            <h1 className="display mt-2 text-4xl">Соперники Kaissa</h1>
+            <h1 className="display mt-2 text-4xl">Соперники Larpchess</h1>
           </div>
           <Link href="/bots/tournaments" className="btn btn-secondary">
             Турниры

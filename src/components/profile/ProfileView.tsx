@@ -46,7 +46,7 @@ export function ProfileView({ profile }: { profile: ProfileViewData }) {
             <p className="eyebrow">{profile.isOwner ? "Ваш профиль" : "Профиль игрока"}</p>
             <h1 className="display mt-2 text-4xl">{profile.nickname}</h1>
             <p className="muted mt-2 text-sm">
-              На Kaissa с {formatDate(profile.createdAt)} ·{" "}
+              На Larpchess с {formatDate(profile.createdAt)} ·{" "}
               <Link href={`/u/${profile.nickname.toLowerCase()}`} className="font-bold text-[var(--pine-deep)]">
                 /u/{profile.nickname.toLowerCase()}
               </Link>

@@ -15,10 +15,10 @@ const literata = Literata({
 
 export const metadata: Metadata = {
   title: {
-    default: "Kaissa — шахматная платформа",
-    template: "%s · Kaissa",
+    default: "Larpchess — шахматная платформа",
+    template: "%s · Larpchess",
   },
-  description: "Шахматная платформа Kaissa: аккаунты, профили и доска.",
+  description: "Шахматная платформа Larpchess: аккаунты, профили и доска.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -60,7 +60,7 @@ async function deliverVerification(accountId: string, email: string) {
   const link = await absoluteUrl(`/verify-email?token=${token}`);
   return sendMail({
     to: email,
-    subject: "Подтвердите почту на Kaissa",
+    subject: "Подтвердите почту на Larpchess",
     body: `Чтобы подтвердить электронную почту, откройте ссылку:\n${link}\n\nСсылка действует 24 часа.`,
   });
 }
@@ -358,7 +358,7 @@ export async function requestPasswordReset(email: string): Promise<ActionResult>
     const link = await absoluteUrl(`/reset-password?token=${token}`);
     await sendMail({
       to: account.email,
-      subject: "Восстановление пароля Kaissa",
+      subject: "Восстановление пароля Larpchess",
       body: `Чтобы задать новый пароль, откройте ссылку:\n${link}\n\nСсылка действует 1 час. Если вы не запрашивали восстановление, проигнорируйте письмо.`,
     });
   }

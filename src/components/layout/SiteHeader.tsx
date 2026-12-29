@@ -16,7 +16,7 @@ export function SiteHeader({
           <span className="grid h-10 w-10 place-items-center rounded-2xl bg-[var(--pine)] text-lg text-[#f7fbf8]">
             ♔
           </span>
-          <span className="display text-[1.45rem]">Kaissa</span>
+          <span className="display text-[1.45rem]">Larpchess</span>
         </Link>
 
         <nav className="hidden items-center gap-1 md:flex" aria-label="Основная навигация">
