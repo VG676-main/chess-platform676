@@ -26,7 +26,7 @@ describe("bot catalog", () => {
       assert.equal(character?.targetElo, elo);
       if (id === "legend") assert.equal(character?.name, "Magnus King of Kings");
       if (id === "sebastian") assert.equal(character?.name, "King of LARP");
-      if (id === "vladimir") assert.equal(character?.name, "Vladimir");
+      if (id === "vladimir") assert.equal(character?.name, "Хикару Молния");
     }
     assert.deepEqual(
       characters.map((item) => item.targetElo),
