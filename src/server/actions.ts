@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import {
   loginAccount,
@@ -80,14 +81,20 @@ export async function resetPasswordAction(formData: FormData) {
 }
 
 export async function updateProfileAction(formData: FormData) {
-  return updateProfile({
+  const result = await updateProfile({
     nickname: readString(formData, "nickname"),
     bio: readString(formData, "bio"),
     profileVisibility: readString(formData, "profileVisibility"),
     showStats: formData.get("showStats") === "on",
     showBio: formData.get("showBio") === "on",
     showRatingHistory: formData.get("showRatingHistory") === "on",
+    showGameHistory: formData.get("showGameHistory") === "on",
   });
+  if (result.ok) {
+    revalidatePath("/settings");
+    revalidatePath("/profile");
+  }
+  return result;
 }
 
 export async function updateAvatarAction(formData: FormData) {

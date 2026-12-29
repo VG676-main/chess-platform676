@@ -14,6 +14,7 @@ export function ProfileSettingsForm({
   showStats,
   showBio,
   showRatingHistory,
+  showGameHistory,
 }: {
   nickname: string;
   bio: string;
@@ -21,15 +22,36 @@ export function ProfileSettingsForm({
   showStats: boolean;
   showBio: boolean;
   showRatingHistory: boolean;
+  showGameHistory: boolean;
 }) {
   const [nextNickname, setNextNickname] = useState(nickname);
+  const [visibility, setVisibility] = useState(profileVisibility);
+  const [statsVisible, setStatsVisible] = useState(showStats);
+  const [bioVisible, setBioVisible] = useState(showBio);
+  const [ratingVisible, setRatingVisible] = useState(showRatingHistory);
+  const [historyVisible, setHistoryVisible] = useState(showGameHistory);
   const [state, action, pending] = useActionState(
-    async (_prev: typeof initialState, formData: FormData) => updateProfileAction(formData),
+    async (_prev: typeof initialState, formData: FormData) => {
+      const result = await updateProfileAction(formData);
+      if (result.ok) {
+        setNextNickname(String(formData.get("nickname") ?? ""));
+        setVisibility(String(formData.get("profileVisibility") ?? "public"));
+        setStatsVisible(formData.get("showStats") === "on");
+        setBioVisible(formData.get("showBio") === "on");
+        setRatingVisible(formData.get("showRatingHistory") === "on");
+        setHistoryVisible(formData.get("showGameHistory") === "on");
+      }
+      return result;
+    },
     initialState,
   );
 
   return (
-    <form className="card p-6" action={action}>
+    <form
+      className="card p-6"
+      action={action}
+      onReset={(event) => event.preventDefault()}
+    >
       <h2 className="display text-3xl">Профиль</h2>
       <div className="mt-5 flex flex-col gap-4">
         <label className="field">
@@ -54,7 +76,8 @@ export function ProfileSettingsForm({
           <span>Приватность профиля</span>
           <select
             name="profileVisibility"
-            defaultValue={profileVisibility}
+            value={visibility}
+            onChange={(event) => setVisibility(event.target.value)}
             className="min-h-12 rounded-[14px] border border-[var(--line-strong)] bg-white px-3"
           >
             <option value="public">Открытый профиль</option>
@@ -62,16 +85,40 @@ export function ProfileSettingsForm({
           </select>
         </label>
         <label className="flex items-center gap-3 text-sm font-bold">
-          <input type="checkbox" name="showStats" defaultChecked={showStats} />
+          <input
+            type="checkbox"
+            name="showStats"
+            checked={statsVisible}
+            onChange={(event) => setStatsVisible(event.target.checked)}
+          />
           Показывать статистику другим
         </label>
         <label className="flex items-center gap-3 text-sm font-bold">
-          <input type="checkbox" name="showBio" defaultChecked={showBio} />
+          <input
+            type="checkbox"
+            name="showBio"
+            checked={bioVisible}
+            onChange={(event) => setBioVisible(event.target.checked)}
+          />
           Показывать описание другим
         </label>
         <label className="flex items-center gap-3 text-sm font-bold">
-          <input type="checkbox" name="showRatingHistory" defaultChecked={showRatingHistory} />
+          <input
+            type="checkbox"
+            name="showRatingHistory"
+            checked={ratingVisible}
+            onChange={(event) => setRatingVisible(event.target.checked)}
+          />
           Показывать график рейтинга другим
+        </label>
+        <label className="flex items-center gap-3 text-sm font-bold">
+          <input
+            type="checkbox"
+            name="showGameHistory"
+            checked={historyVisible}
+            onChange={(event) => setHistoryVisible(event.target.checked)}
+          />
+          Показывать историю партий другим
         </label>
       </div>
       <button type="submit" className="btn btn-primary mt-6" disabled={pending}>

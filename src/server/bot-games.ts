@@ -17,6 +17,7 @@ import {
   type PromotionPiece,
 } from "@/lib/chess/rules";
 import { chooseBotMove, evaluateForBot } from "@/server/bots/choose";
+import { recordBotGameHistory } from "@/server/history";
 import { withDatabase } from "@/server/db";
 import type { SessionAccount } from "@/server/session";
 import type { BotGame, Prisma, PrismaClient } from "@/generated/prisma/client";
@@ -251,6 +252,7 @@ async function markFinished(
     },
   });
   await settleProgress(db, updated);
+  await recordBotGameHistory(db, updated.id);
   return updated;
 }
 
@@ -481,6 +483,7 @@ export async function createBotGame(
         playerColor,
         startFen: start.fen,
         fen: start.fen,
+        playerRatingStart: account.rating,
         status: "active",
         clockId: clock.id,
         whiteMs: clock.initialMs,

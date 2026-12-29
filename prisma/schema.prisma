@@ -24,6 +24,7 @@ model Account {
   showStats          Boolean   @default(true) @map("show_stats")
   showBio            Boolean   @default(true) @map("show_bio")
   showRatingHistory  Boolean   @default(true) @map("show_rating_history")
+  showGameHistory    Boolean   @default(true) @map("show_game_history")
   createdAt          DateTime  @default(now()) @map("created_at")
   updatedAt          DateTime  @updatedAt @map("updated_at")
   sessions           Session[]
@@ -43,6 +44,7 @@ model Account {
   botGames           BotGame[]
   botSeries          BotSeries[]
   botTournaments     BotTournament[]
+  gameHistory        GameHistory[]
 
   @@map("accounts")
 }
@@ -143,6 +145,8 @@ model Match {
   recordedGameId   String?   @map("recorded_game_id")
   createdAt        DateTime  @default(now()) @map("created_at")
   startedAt        DateTime? @map("started_at")
+  whiteRatingStart Int?      @map("white_rating_start")
+  blackRatingStart Int?      @map("black_rating_start")
   updatedAt        DateTime  @updatedAt @map("updated_at")
   finishedAt       DateTime? @map("finished_at")
   lastMoveAt       DateTime? @map("last_move_at")
@@ -254,6 +258,7 @@ model BotGame {
   seriesId       String?   @map("series_id")
   tournamentId   String?   @map("tournament_id")
   clientMoveIds  String    @default("[]") @map("client_move_ids")
+  playerRatingStart Int?   @map("player_rating_start")
   createdAt      DateTime  @default(now()) @map("created_at")
   finishedAt     DateTime? @map("finished_at")
   account        Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
@@ -278,6 +283,36 @@ model BotGameMove {
 
   @@unique([gameId, ply])
   @@map("bot_game_moves")
+}
+
+model GameHistory {
+  id           String   @id
+  accountId    String   @map("account_id")
+  source       String
+  sourceId     String   @map("source_id")
+  whiteName    String   @map("white_name")
+  blackName    String   @map("black_name")
+  whiteAvatar  String?  @map("white_avatar")
+  blackAvatar  String?  @map("black_avatar")
+  whiteRating  Int?     @map("white_rating")
+  blackRating  Int?     @map("black_rating")
+  playerColor  String   @map("player_color")
+  opponentName String   @map("opponent_name")
+  startedAt    DateTime @map("started_at")
+  finishedAt   DateTime @map("finished_at")
+  result       String
+  outcome      String
+  endReason    String?  @map("end_reason")
+  moveCount    Int      @map("move_count")
+  startFen     String   @map("start_fen")
+  finalFen     String   @map("final_fen")
+  movesJson    String   @map("moves_json")
+  pgn          String
+  account      Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@unique([accountId, source, sourceId])
+  @@index([accountId, finishedAt])
+  @@map("game_history")
 }
 
 model EmailOutbox {

@@ -14,6 +14,7 @@ import {
   type PromotionPiece,
 } from "@/lib/chess/rules";
 import { withDatabase } from "@/server/db";
+import { recordMatchHistory } from "@/server/history";
 import { absoluteUrl, sendMail } from "@/server/mail";
 import type { SessionAccount } from "@/server/session";
 import type { Prisma, PrismaClient } from "@/generated/prisma/client";
@@ -246,6 +247,7 @@ async function finishMatch(
         version: { increment: 1 },
       },
     });
+    await recordMatchHistory(db, match.id);
     return;
   }
 
@@ -275,6 +277,7 @@ async function finishMatch(
       version: { increment: 1 },
     },
   });
+  await recordMatchHistory(db, match.id);
 }
 
 async function expireIfNeeded(db: Prisma.TransactionClient, matchId: string) {
@@ -517,12 +520,18 @@ export async function acceptInvite(
       const whiteId = creatorWhite ? match.creatorId : account.id;
       const blackId = creatorWhite ? account.id : match.creatorId;
       const now = new Date();
+      const [whiteAccount, blackAccount] = await Promise.all([
+        tx.account.findUniqueOrThrow({ where: { id: whiteId }, select: { rating: true } }),
+        tx.account.findUniqueOrThrow({ where: { id: blackId }, select: { rating: true } }),
+      ]);
       const claimed = await tx.match.updateMany({
         where: { id: match.id, status: "pending", opponentId: null },
         data: {
           opponentId: account.id,
           whiteId,
           blackId,
+          whiteRatingStart: whiteAccount.rating,
+          blackRatingStart: blackAccount.rating,
           status: "active",
           startedAt: now,
           lastMoveAt: now,
@@ -1062,6 +1071,16 @@ export async function rematchAction(
 
       const nextId = randomUUID();
       const now = new Date();
+      const rematchWhiteId = match.blackId;
+      const rematchBlackId = match.whiteId;
+      const [rematchWhite, rematchBlack] = await Promise.all([
+        rematchWhiteId
+          ? tx.account.findUnique({ where: { id: rematchWhiteId }, select: { rating: true } })
+          : null,
+        rematchBlackId
+          ? tx.account.findUnique({ where: { id: rematchBlackId }, select: { rating: true } })
+          : null,
+      ]);
       await tx.match.create({
         data: {
           id: nextId,
@@ -1069,8 +1088,10 @@ export async function rematchAction(
           creatorId: account.id,
           opponentId: match.rematchOfferedBy,
           creatorColor: match.whiteId === account.id ? "black" : "white",
-          whiteId: match.blackId,
-          blackId: match.whiteId,
+          whiteId: rematchWhiteId,
+          blackId: rematchBlackId,
+          whiteRatingStart: rematchWhite?.rating ?? null,
+          blackRatingStart: rematchBlack?.rating ?? null,
           status: "active",
           fen: START_FEN,
           responseDays: match.responseDays,

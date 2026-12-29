@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { BotStatsSection } from "@/components/profile/BotStatsSection";
+import { HistorySection } from "@/components/profile/HistorySection";
 import { ProfileView } from "@/components/profile/ProfileView";
 import { getProfileByNickname } from "@/server/queries";
 
@@ -36,6 +37,7 @@ async function PublicProfile({
   return (
     <div className="grid gap-5">
       <ProfileView profile={profile} />
+      {!profile.isPrivate ? <HistorySection accountId={profile.id} nickname={profile.nickname} /> : null}
       {!profile.isPrivate && !profile.statsHidden ? (
         <BotStatsSection accountId={profile.id} />
       ) : null}

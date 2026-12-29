@@ -189,6 +189,7 @@ export async function getOwnSettings() {
         showStats: true,
         showBio: true,
         showRatingHistory: true,
+        showGameHistory: true,
         avatarMime: true,
         emailVerifiedAt: true,
       },

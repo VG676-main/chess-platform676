@@ -52,6 +52,7 @@ async function SettingsContent() {
         showStats={settings.showStats}
         showBio={settings.showBio}
         showRatingHistory={settings.showRatingHistory}
+        showGameHistory={settings.showGameHistory}
       />
       <div className="md:hidden">
         <LogoutButton />

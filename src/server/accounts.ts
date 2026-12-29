@@ -425,6 +425,7 @@ export async function updateProfile(input: {
   showStats: boolean;
   showBio: boolean;
   showRatingHistory: boolean;
+  showGameHistory: boolean;
 }): Promise<ActionResult> {
   const session = await getSessionAccount();
   if (!session) {
@@ -469,6 +470,7 @@ export async function updateProfile(input: {
         showStats: input.showStats,
         showBio: input.showBio,
         showRatingHistory: input.showRatingHistory,
+        showGameHistory: input.showGameHistory,
       },
     }),
   );
