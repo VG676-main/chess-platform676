@@ -1,0 +1,71 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { Chess } from "chess.js";
+import { nextAdaptiveElo } from "@/lib/bots/adaptive";
+import { characters, getCharacter } from "@/lib/bots/characters";
+import { listStrengthLevels, measuredElo, strengthSettings } from "@/lib/bots/strength";
+import { openingLines } from "@/lib/bots/openings";
+import { tournaments } from "@/lib/bots/tournaments";
+
+describe("bot catalog", () => {
+  it("includes the required named opponents", () => {
+    const required = [
+      ["oliver", 400],
+      ["leo", 800],
+      ["victor", 1000],
+      ["daniel", 1200],
+      ["marcus", 1500],
+      ["elena", 1750],
+      ["sebastian", 2000],
+      ["vladimir", 2200],
+      ["legend", 2500],
+      ["bobby-the-legend", 2900],
+    ] as const;
+    for (const [id, elo] of required) {
+      const character = getCharacter(id);
+      assert.equal(character?.targetElo, elo);
+    }
+    assert.deepEqual(
+      characters.map((item) => item.targetElo),
+      required.map((item) => item[1]),
+    );
+    assert.equal(getCharacter("tim"), null);
+    assert.equal(getCharacter("nina"), null);
+  });
+
+  it("keeps legal opening lines", () => {
+    for (const line of openingLines) {
+      const game = new Chess();
+      for (const san of line.moves) {
+        assert.ok(game.move(san), `${line.id} ${san}`);
+      }
+    }
+  });
+
+  it("keeps strength levels and published ratings in range", () => {
+    const levels = listStrengthLevels(100);
+    assert.equal(levels[0], 400);
+    assert.equal(levels.at(-1), 2900);
+    assert.equal(strengthSettings(800).limitStrength, false);
+    assert.equal(strengthSettings(1750).limitStrength, true);
+    assert.equal(strengthSettings(2900).uciElo, 2900);
+    assert.equal(measuredElo(1000), 1000);
+    assert.equal(measuredElo(2900), 2900);
+    const ratings = characters.map((item) => measuredElo(item.targetElo));
+    assert.equal(ratings.every((rating, index) => index === 0 || rating > ratings[index - 1]!), true);
+  });
+
+  it("moves adaptive strength only from the finished result", () => {
+    assert.equal(nextAdaptiveElo({ current: 1000, botElo: 1000, outcome: "win" }), 1040);
+    assert.equal(nextAdaptiveElo({ current: 1000, botElo: 1000, outcome: "loss" }), 960);
+    assert.equal(nextAdaptiveElo({ current: 1000, botElo: 1000, outcome: "draw" }), 1000);
+  });
+
+  it("defines five tournament levels with rewards", () => {
+    assert.deepEqual(
+      tournaments.map((item) => item.id),
+      ["beginner", "amateur", "advanced", "expert", "master"],
+    );
+    assert.equal(tournaments[0]?.stages[0]?.winsNeeded, 3);
+  });
+});

@@ -7,7 +7,7 @@
     "build": "prisma generate && next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsx --test src/lib/chess/rules.test.ts src/lib/matches/deadline.test.ts src/server/matches.test.ts",
+    "test": "tsx --test src/lib/chess/rules.test.ts src/lib/matches/deadline.test.ts src/server/matches.test.ts src/lib/bots/bots.test.ts src/server/bots/choose.test.ts",
     "postinstall": "prisma generate",
     "db:setup": "tsx prisma/seed.ts"
   },
@@ -20,7 +20,8 @@
     "pg": "^8.23.1",
     "prisma": "^7.10.1",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "stockfish": "^19.0.2"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",

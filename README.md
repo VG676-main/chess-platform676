@@ -28,3 +28,6 @@ npm run dev
 - `/register`, `/login`, `/forgot-password`, `/reset-password`, `/verify-email`
 - `/profile`, `/settings`, `/u/[nickname]`
 - `/play`
+- `/bots`, `/bots/[id]`, `/bots/tournaments`, `/play/bot/[id]`
+
+Боты играют через Stockfish 19. Если движок не найден, сервер сообщает об ошибке и не делает случайный ход. Переменная `STOCKFISH_PATH` может указать другой исполняемый файл движка.

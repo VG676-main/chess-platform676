@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import { BotStatsSection } from "@/components/profile/BotStatsSection";
 import { ProfileView } from "@/components/profile/ProfileView";
 import { getProfileByNickname } from "@/server/queries";
 import { getSessionAccount } from "@/server/session";
@@ -33,5 +34,10 @@ async function OwnProfile() {
     redirect("/login");
   }
 
-  return <ProfileView profile={profile} />;
+  return (
+    <div className="grid gap-5">
+      <ProfileView profile={profile} />
+      <BotStatsSection accountId={session.id} />
+    </div>
+  );
 }

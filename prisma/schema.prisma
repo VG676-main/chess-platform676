@@ -37,6 +37,12 @@ model Account {
   notifications      Notification[]
   ratingHistory      RatingPoint[]
   achievements       AccountAchievement[]
+  adaptiveElo        Int       @default(1000) @map("adaptive_elo")
+  adaptiveEnabled    Boolean   @default(true) @map("adaptive_enabled")
+  botDialogues       Boolean   @default(true) @map("bot_dialogues")
+  botGames           BotGame[]
+  botSeries          BotSeries[]
+  botTournaments     BotTournament[]
 
   @@map("accounts")
 }
@@ -184,6 +190,94 @@ model Notification {
 
   @@index([accountId, createdAt])
   @@map("notifications")
+}
+
+model BotSeries {
+  id         String    @id
+  accountId  String    @map("account_id")
+  characterId String   @map("character_id")
+  targetElo  Int       @map("target_elo")
+  targetWins Int       @map("target_wins")
+  userWins   Int       @default(0) @map("user_wins")
+  botWins    Int       @default(0) @map("bot_wins")
+  draws      Int       @default(0)
+  status     String
+  createdAt  DateTime  @default(now()) @map("created_at")
+  finishedAt DateTime? @map("finished_at")
+  account    Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  games      BotGame[]
+
+  @@index([accountId, status])
+  @@map("bot_series")
+}
+
+model BotTournament {
+  id         String    @id
+  accountId  String    @map("account_id")
+  level      String
+  stageIndex Int       @default(0) @map("stage_index")
+  stageWins  Int       @default(0) @map("stage_wins")
+  status     String
+  createdAt  DateTime  @default(now()) @map("created_at")
+  finishedAt DateTime? @map("finished_at")
+  account    Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  games      BotGame[]
+
+  @@index([accountId, status])
+  @@map("bot_tournaments")
+}
+
+model BotGame {
+  id             String    @id
+  accountId      String    @map("account_id")
+  characterId    String    @map("character_id")
+  botName        String    @map("bot_name")
+  botElo         Int       @map("bot_elo")
+  targetElo      Int       @map("target_elo")
+  archetype      String
+  mode           String
+  playerColor    String    @map("player_color")
+  startFen       String    @map("start_fen")
+  fen            String
+  status         String
+  result         String?
+  endReason      String?   @map("end_reason")
+  version        Int       @default(0)
+  clockId        String    @map("clock_id")
+  whiteMs        Int?      @map("white_ms")
+  blackMs        Int?      @map("black_ms")
+  incrementMs    Int       @default(0) @map("increment_ms")
+  turnStartedAt  DateTime? @map("turn_started_at")
+  drawOfferedBy  String?   @map("draw_offered_by")
+  greeting       String?
+  reaction       String?
+  seriesId       String?   @map("series_id")
+  tournamentId   String?   @map("tournament_id")
+  clientMoveIds  String    @default("[]") @map("client_move_ids")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  finishedAt     DateTime? @map("finished_at")
+  account        Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  series         BotSeries? @relation(fields: [seriesId], references: [id], onDelete: SetNull)
+  tournament     BotTournament? @relation(fields: [tournamentId], references: [id], onDelete: SetNull)
+  moves          BotGameMove[]
+
+  @@index([accountId, status])
+  @@index([accountId, characterId])
+  @@map("bot_games")
+}
+
+model BotGameMove {
+  id         String   @id
+  gameId     String   @map("game_id")
+  ply        Int
+  san        String
+  uci        String
+  playedBy   String   @map("played_by")
+  createdAt  DateTime @default(now()) @map("created_at")
+  game       BotGame  @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@unique([gameId, ply])
+  @@map("bot_game_moves")
 }
 
 model EmailOutbox {

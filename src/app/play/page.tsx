@@ -42,6 +42,9 @@ async function PlayLobby() {
           <Link href="/play/local" className="btn btn-ghost">
             Партия на одном устройстве
           </Link>
+          <Link href="/bots" className="btn btn-ghost">
+            Игра с ботом
+          </Link>
         </div>
       </Card>
     );
@@ -94,6 +97,9 @@ async function PlayLobby() {
           </Card>
           <Link href="/play/local" className="btn btn-secondary">
             Партия на одном устройстве
+          </Link>
+          <Link href="/bots" className="btn btn-secondary">
+            Игра с ботом
           </Link>
         </div>
       </div>

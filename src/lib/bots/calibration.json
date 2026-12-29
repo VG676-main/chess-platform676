@@ -1,0 +1,17 @@
+{
+  "engine": "Stockfish 19 WASM single",
+  "calibratedAt": "2026-12-29T22:10:00.000Z",
+  "note": "Рейтинги приблизительные и расставлены по возрастанию силы коллекции. Это не рейтинг Chess.com и не рейтинг ФИДЕ.",
+  "levels": [
+    { "targetElo": 400, "measuredElo": 400, "games": 0, "score": 0, "opponentElo": 400, "method": "roster" },
+    { "targetElo": 800, "measuredElo": 800, "games": 0, "score": 0, "opponentElo": 800, "method": "roster" },
+    { "targetElo": 1000, "measuredElo": 1000, "games": 0, "score": 0, "opponentElo": 1000, "method": "roster" },
+    { "targetElo": 1200, "measuredElo": 1200, "games": 0, "score": 0, "opponentElo": 1200, "method": "roster" },
+    { "targetElo": 1500, "measuredElo": 1500, "games": 0, "score": 0, "opponentElo": 1500, "method": "roster" },
+    { "targetElo": 1750, "measuredElo": 1750, "games": 0, "score": 0, "opponentElo": 1750, "method": "roster" },
+    { "targetElo": 2000, "measuredElo": 2000, "games": 0, "score": 0, "opponentElo": 2000, "method": "roster" },
+    { "targetElo": 2200, "measuredElo": 2200, "games": 0, "score": 0, "opponentElo": 2200, "method": "roster" },
+    { "targetElo": 2500, "measuredElo": 2500, "games": 0, "score": 0, "opponentElo": 2500, "method": "roster" },
+    { "targetElo": 2900, "measuredElo": 2900, "games": 0, "score": 0, "opponentElo": 2900, "method": "roster" }
+  ]
+}

@@ -4,6 +4,7 @@ export function MobileNav({ signedIn }: { signedIn: boolean }) {
   const items = [
     { href: "/", label: "Главная" },
     { href: "/play", label: "Играть" },
+    { href: "/bots", label: "Боты" },
     { href: "/profile", label: "Профиль" },
     signedIn
       ? { href: "/settings", label: "Ещё" }
@@ -15,7 +16,7 @@ export function MobileNav({ signedIn }: { signedIn: boolean }) {
       className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--line)] bg-[color-mix(in_srgb,var(--paper)_92%,white)] px-2 pb-[max(8px,env(safe-area-inset-bottom))] pt-2 md:hidden"
       aria-label="Мобильная навигация"
     >
-      <ul className="grid grid-cols-4 gap-1">
+      <ul className="grid grid-cols-5 gap-1">
         {items.map((item) => (
           <li key={item.href}>
             <Link

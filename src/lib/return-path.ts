@@ -6,7 +6,9 @@ export function safeReturnPath(value: string | null | undefined): string | null 
   }
 
   const path = value.split("?")[0] ?? value;
-  if (path === "/play" || path === "/play/local") return path;
+  if (path === "/play" || path === "/play/local" || path === "/bots" || path === "/bots/tournaments") return path;
+  if (/^\/bots\/[A-Za-z0-9_-]+$/.test(path)) return path;
+  if (/^\/play\/bot\/[A-Za-z0-9_-]+$/.test(path)) return path;
   if (/^\/play\/[A-Za-z0-9_-]+$/.test(path)) return path;
   if (/^\/invite\/[A-Za-z0-9_-]+$/.test(path)) return path;
   return null;
