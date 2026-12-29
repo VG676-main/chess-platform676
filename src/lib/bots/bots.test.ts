@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { Chess } from "chess.js";
 import { nextAdaptiveElo } from "@/lib/bots/adaptive";
-import { characters, getCharacter } from "@/lib/bots/characters";
+import { adaptiveCharacter, characterForElo, characters, getCharacter } from "@/lib/bots/characters";
 import { listStrengthLevels, measuredElo, strengthSettings } from "@/lib/bots/strength";
 import { openingLines } from "@/lib/bots/openings";
 import { tournaments } from "@/lib/bots/tournaments";
@@ -34,6 +34,9 @@ describe("bot catalog", () => {
     );
     assert.equal(getCharacter("tim"), null);
     assert.equal(getCharacter("nina"), null);
+    assert.equal(adaptiveCharacter.name, "mirror?");
+    assert.equal(getCharacter("mirror")?.name, "mirror?");
+    assert.equal(characterForElo(1000).id === "mirror", false);
   });
 
   it("keeps legal opening lines", () => {

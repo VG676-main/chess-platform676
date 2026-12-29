@@ -12,6 +12,7 @@ const characters = [
   ["vladimir", "#e8edf0", "#2a3f4c", "#e7c4a3"],
   ["legend", "#f4efe2", "#1f6a52", "#f0d0aa"],
   ["bobby-the-legend", "#f4efe2", "#1f6a52", "#f0d0aa"],
+  ["mirror", "#e7eef6", "#24557a", "#f0d0aa"],
 ];
 
 function avatar(id, bg, ink, skin) {

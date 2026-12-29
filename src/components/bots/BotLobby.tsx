@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { BotPreferences } from "@/components/bots/BotPreferences";
 import { Card } from "@/components/ui/Card";
-import { characterForElo, characters, characterPublic } from "@/lib/bots/characters";
+import { adaptiveCharacter, adaptiveCharacterId, characterForElo, characters, characterPublic } from "@/lib/bots/characters";
 import { modeCatalog, type BotMode } from "@/lib/bots/modes";
 import { listStrengthLevels } from "@/lib/bots/strength";
 
@@ -26,10 +26,16 @@ export function BotLobby({
 }) {
   const router = useRouter();
   const levels = listStrengthLevels(50);
-  const start = characters.find((item) => item.id === initialCharacterId) ?? characterForElo(1000);
-  const [mode, setMode] = useState<BotMode>(initialCharacterId ? "character" : "ordinary");
+  const start =
+    initialCharacterId === adaptiveCharacterId
+      ? adaptiveCharacter
+      : (characters.find((item) => item.id === initialCharacterId) ?? characterForElo(1000));
+  const [mode, setMode] = useState<BotMode>(
+    initialCharacterId === adaptiveCharacterId ? "adaptive" : initialCharacterId ? "character" : "ordinary",
+  );
+  const mirrorElo = adaptiveEnabled ? adaptiveElo : 1000;
   const [characterId, setCharacterId] = useState(start.id);
-  const [elo, setElo] = useState(start.targetElo);
+  const [elo, setElo] = useState(initialCharacterId === adaptiveCharacterId ? mirrorElo : start.targetElo);
   const [color, setColor] = useState("white");
   const [fen, setFen] = useState("");
   const [seriesWins, setSeriesWins] = useState(2);
@@ -40,6 +46,7 @@ export function BotLobby({
     () => characters.map(characterPublic).sort((a, b) => a.elo - b.elo || a.targetElo - b.targetElo),
     [],
   );
+  const mirror = { ...characterPublic(adaptiveCharacter), elo: mirrorElo };
 
   function chooseElo(next: number) {
     setElo(next);
@@ -47,10 +54,22 @@ export function BotLobby({
   }
 
   function chooseCharacter(id: string) {
-    const character = characters.find((item) => item.id === id);
+    const character = id === adaptiveCharacterId ? adaptiveCharacter : characters.find((item) => item.id === id);
     if (!character) return;
     setCharacterId(character.id);
-    setElo(character.targetElo);
+    setElo(character.id === adaptiveCharacterId ? mirrorElo : character.targetElo);
+    if (character.id === adaptiveCharacterId && mode !== "series") setMode("adaptive");
+  }
+
+  function chooseMode(next: BotMode) {
+    setMode(next);
+    if (next === "adaptive") {
+      setCharacterId(adaptiveCharacterId);
+      setElo(mirrorElo);
+    } else if (characterId === adaptiveCharacterId) {
+      setCharacterId(start.id === adaptiveCharacterId ? characterForElo(1000).id : start.id);
+      setElo(start.id === adaptiveCharacterId ? 1000 : start.targetElo);
+    }
   }
 
   async function startGame() {
@@ -114,7 +133,7 @@ export function BotLobby({
         <div className="mt-4 grid gap-4 md:grid-cols-2">
           <label className="grid gap-1 text-sm font-bold">
             Режим
-            <select className="min-h-12 rounded-[14px] border border-[var(--line-strong)] bg-white px-3" value={mode} onChange={(event) => setMode(event.target.value as BotMode)}>
+            <select className="min-h-12 rounded-[14px] border border-[var(--line-strong)] bg-white px-3" value={mode} onChange={(event) => chooseMode(event.target.value as BotMode)}>
               {modeCatalog.map((item) => (
                 <option key={item.id} value={item.id}>
                   {item.title}
@@ -146,7 +165,7 @@ export function BotLobby({
             <label className="grid gap-1 text-sm font-bold">
               Персонаж
               <select className="min-h-12 rounded-[14px] border border-[var(--line-strong)] bg-white px-3" value={characterId} onChange={(event) => chooseCharacter(event.target.value)}>
-                {gallery.map((item) => (
+                {[...gallery, ...(mode === "series" ? [] : [mirror])].map((item) => (
                   <option key={item.id} value={item.id}>
                     {item.name} · {item.elo}
                   </option>
@@ -179,13 +198,33 @@ export function BotLobby({
             </label>
           ) : null}
         </div>
-        <p className="muted mt-3 text-sm">{selectedMode.description}</p>
+        <p className="muted mt-3 text-sm">
+          {selectedMode.description}
+          {mode === "adaptive" ? ` Сейчас mirror? играет около ${mirrorElo}.` : ""}
+        </p>
         <button type="button" className="btn btn-primary mt-4" onClick={startGame} disabled={pending}>
           {pending ? "Готовим партию…" : signedIn ? "Начать партию" : "Войти и сыграть"}
         </button>
         {error ? <p className="mt-2 text-sm text-[var(--clay)]">{error}</p> : null}
       </Card>
 
+      <section>
+        <h2 className="display text-3xl">Адаптивный соперник</h2>
+        <Link href="/bots/mirror" className="mt-3 block max-w-md">
+          <Card className="p-4">
+            <div className="flex items-center gap-3">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={mirror.avatar} alt="" className="h-14 w-14 rounded-full" />
+              <div>
+                <p className="font-bold">{mirror.name}</p>
+                <p className="muted text-sm">около {mirror.elo}</p>
+              </div>
+            </div>
+            <p className="mt-3 text-sm">{mirror.archetypeTitle}</p>
+            <p className="muted mt-1 text-sm">{mirror.style}</p>
+          </Card>
+        </Link>
+      </section>
       <Gallery characters={gallery} />
     </div>
   );

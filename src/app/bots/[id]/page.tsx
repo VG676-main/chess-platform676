@@ -4,9 +4,9 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { PlayCharacterButton } from "@/components/bots/PlayCharacterButton";
 import { Card } from "@/components/ui/Card";
-import { characterPublic, getCharacter } from "@/lib/bots/characters";
+import { adaptiveCharacterId, categoryFor, categoryTitles, characterPublic, getCharacter } from "@/lib/bots/characters";
 import { archetypes } from "@/lib/bots/personalities";
-import { botStatsForAccount } from "@/server/bot-games";
+import { botStatsForAccount, getBotPreferences } from "@/server/bot-games";
 import { getSessionAccount } from "@/server/session";
 
 export const metadata: Metadata = {
@@ -33,6 +33,15 @@ async function CharacterCard({ params }: { params: Promise<{ id: string }> }) {
   if (!character) notFound();
   const view = characterPublic(character);
   const session = await getSessionAccount();
+  const preferences = session?.emailVerified ? await getBotPreferences(session.id) : null;
+  const shownElo =
+    character.id === adaptiveCharacterId
+      ? preferences?.adaptiveEnabled === false
+        ? 1000
+        : (preferences?.adaptiveElo ?? 1000)
+      : view.elo;
+  const categoryTitle =
+    character.id === adaptiveCharacterId ? categoryTitles[categoryFor(shownElo)] : view.categoryTitle;
   const stats = session?.emailVerified ? await botStatsForAccount(session.id) : null;
   const mine = stats?.opponents.find((item) => item.characterId === character.id);
 
@@ -42,9 +51,9 @@ async function CharacterCard({ params }: { params: Promise<{ id: string }> }) {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={view.avatar} alt={`Аватар ${view.name}`} className="h-24 w-24 rounded-full" />
         <div>
-          <p className="eyebrow">{view.categoryTitle}</p>
+          <p className="eyebrow">{categoryTitle}</p>
           <h1 className="display mt-2 text-4xl">{view.name}</h1>
-          <p className="muted mt-2 text-sm">около {view.elo}</p>
+          <p className="muted mt-2 text-sm">около {shownElo}</p>
         </div>
       </div>
       <p className="mt-4 leading-7">{view.bio}</p>

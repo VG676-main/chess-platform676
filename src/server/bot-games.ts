@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { Color, Square } from "chess.js";
 import { nextAdaptiveElo, challengeElo } from "@/lib/bots/adaptive";
-import { characterForElo, characters, getCharacter } from "@/lib/bots/characters";
+import { adaptiveCharacter, adaptiveCharacterId, characterForElo, characters, galleryCharacters, getCharacter } from "@/lib/bots/characters";
 import { greetingFor, reactionFor } from "@/lib/bots/dialogue";
 import { clockForMode, isBotMode, thinkFactorForClock } from "@/lib/bots/modes";
 import { archetypes, thinkDelayMs, type ArchetypeId } from "@/lib/bots/personalities";
@@ -390,9 +390,13 @@ export async function createBotGame(
   let tournamentId = input.tournamentId ?? null;
   let seriesId = input.seriesId ?? null;
 
-  if (mode === "adaptive") {
+  if (mode === "series" && character?.id === adaptiveCharacterId) {
+    character = characterForElo(typeof input.elo === "number" ? normalizeElo(input.elo) : 1000);
+  }
+
+  if ((mode === "adaptive" || character?.id === adaptiveCharacterId) && mode !== "series") {
     targetElo = account.adaptiveEnabled ? account.adaptiveElo : 1000;
-    character = characterForElo(targetElo);
+    character = adaptiveCharacter;
   } else if (mode === "challenge") {
     targetElo = challengeElo(account.adaptiveElo);
     character = characterForElo(targetElo);
@@ -424,6 +428,7 @@ export async function createBotGame(
     }
     targetElo = series.targetElo;
     character = getCharacter(series.characterId) ?? characterForElo(targetElo);
+    if (character.id === adaptiveCharacterId) character = characterForElo(targetElo);
   } else {
     if (typeof input.elo === "number") targetElo = normalizeElo(input.elo);
     else if (character) targetElo = character.targetElo;
@@ -433,6 +438,7 @@ export async function createBotGame(
   }
 
   if (!character) character = characterForElo(targetElo);
+  const storedMode = character.id === adaptiveCharacterId && mode !== "series" ? "adaptive" : mode;
   const start = mode === "blitz" || mode === "series" || mode === "challenge"
     ? { ok: true as const, fen: START_FEN }
     : validateStartFen(input.fen);
@@ -470,7 +476,7 @@ export async function createBotGame(
         botElo: measuredElo(targetElo),
         targetElo,
         archetype: character!.archetype,
-        mode,
+        mode: storedMode,
         playerColor,
         startFen: start.fen,
         fen: start.fen,
@@ -784,7 +790,7 @@ export async function botStatsForAccount(accountId: string) {
       byCharacter.set(game.characterId, list);
     }
 
-    const opponents = characters.map((character) => {
+    const opponents = galleryCharacters().map((character) => {
       const played = byCharacter.get(character.id) ?? [];
       let wins = 0;
       let losses = 0;

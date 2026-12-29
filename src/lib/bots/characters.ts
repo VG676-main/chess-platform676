@@ -20,7 +20,7 @@ export type CharacterDef = {
   category: BotCategory;
 };
 
-function categoryFor(elo: number): BotCategory {
+export function categoryFor(elo: number): BotCategory {
   if (elo < 500) return "novice";
   if (elo < 1200) return "amateur";
   if (elo < 1800) return "strong";
@@ -36,6 +36,20 @@ function character(
     category: categoryFor(input.targetElo),
   };
 }
+
+export const adaptiveCharacterId = "mirror";
+
+export const adaptiveCharacter: CharacterDef = character({
+  id: adaptiveCharacterId,
+  name: "mirror?",
+  targetElo: 1000,
+  archetype: "universal",
+  style: "Подстраивается под силу соперника между партиями",
+  openings: ["italian", "queens-gambit", "sicilian", "london"],
+  strengths: ["Меняет силу только после партии"],
+  weaknesses: ["Во время партии сила не меняется"],
+  bio: "mirror? — отдельный соперник Larpchess. Его сила следует за вашей адаптивной оценкой и меняется только между партиями.",
+});
 
 export const characters: CharacterDef[] = [
   character({ id: "oliver", name: "Oliver", targetElo: 400, archetype: "defender", style: "Крепкая, но неуверенная защита", openings: ["french", "caro-kann"], strengths: ["Держит короля рядом со своими фигурами"], weaknesses: ["Медленно развивает фигуры"], bio: "Oliver предпочитает не раскрываться, пока позиция неясна." }),
@@ -58,6 +72,7 @@ export const categoryTitles: Record<BotCategory, string> = {
 };
 
 export function getCharacter(id: string) {
+  if (id === adaptiveCharacter.id) return adaptiveCharacter;
   return characters.find((item) => item.id === id) ?? null;
 }
 
@@ -65,6 +80,10 @@ export function characterForElo(elo: number) {
   return [...characters].sort(
     (a, b) => Math.abs(a.targetElo - elo) - Math.abs(b.targetElo - elo) || a.targetElo - b.targetElo,
   )[0]!;
+}
+
+export function galleryCharacters() {
+  return [...characters, adaptiveCharacter];
 }
 
 export function characterPublic(character: CharacterDef) {
