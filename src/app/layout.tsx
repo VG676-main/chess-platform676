@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { Literata, Manrope } from "next/font/google";
-import { MobileNav } from "@/components/layout/MobileNav";
-import { SiteFooter } from "@/components/layout/SiteFooter";
-import { SiteHeader } from "@/components/layout/SiteHeader";
+import { AppChrome } from "@/components/layout/AppChrome";
 import "./globals.css";
 
 const manrope = Manrope({
@@ -20,8 +18,7 @@ export const metadata: Metadata = {
     default: "Kaissa — шахматная платформа",
     template: "%s · Kaissa",
   },
-  description:
-    "Премиальная шахматная платформа. Фундамент интерфейса, навигации и данных.",
+  description: "Шахматная платформа Kaissa: аккаунты, профили и доска.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -31,10 +28,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${manrope.variable} ${literata.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
-        <SiteHeader />
-        <main className="flex-1 py-8 sm:py-10">{children}</main>
-        <SiteFooter />
-        <MobileNav />
+        <AppChrome>{children}</AppChrome>
       </body>
     </html>
   );

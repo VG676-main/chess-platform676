@@ -1,0 +1,36 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { notFound } from "next/navigation";
+import { ProfileView } from "@/components/profile/ProfileView";
+import { getProfileByNickname } from "@/server/queries";
+
+export const metadata: Metadata = {
+  title: "Профиль игрока",
+};
+
+export default function PublicProfilePage({
+  params,
+}: {
+  params: Promise<{ nickname: string }>;
+}) {
+  return (
+    <div className="page-shell">
+      <Suspense fallback={<p className="muted">Загружаем профиль…</p>}>
+        <PublicProfile params={params} />
+      </Suspense>
+    </div>
+  );
+}
+
+async function PublicProfile({
+  params,
+}: {
+  params: Promise<{ nickname: string }>;
+}) {
+  const { nickname } = await params;
+  const profile = await getProfileByNickname(nickname);
+  if (!profile) {
+    notFound();
+  }
+  return <ProfileView profile={profile} />;
+}

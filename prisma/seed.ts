@@ -1,33 +1,14 @@
 import "dotenv/config";
-import { readdir, readFile } from "node:fs/promises";
-import path from "node:path";
+import { ensureDatabase } from "../src/server/migrate";
 import { Client } from "pg";
 
 async function main() {
-  const connectionString = process.env.DATABASE_URL;
-  if (!connectionString) {
-    throw new Error("DATABASE_URL is not set");
-  }
-
-  const client = new Client({ connectionString });
+  await ensureDatabase();
+  const client = new Client({ connectionString: process.env.DATABASE_URL });
   await client.connect();
-
   try {
-    const directory = path.join(process.cwd(), "migrations");
-    const files = (await readdir(directory))
-      .filter((file) => file.endsWith(".sql"))
-      .sort();
-
-    for (const file of files) {
-      const sql = await readFile(path.join(directory, file), "utf8");
-      await client.query(sql);
-    }
-
-    const players = await client.query("SELECT COUNT(*)::int AS count FROM players");
-    const games = await client.query("SELECT COUNT(*)::int AS count FROM games");
-    console.log(
-      `Database ready: ${players.rows[0].count} players, ${games.rows[0].count} games`,
-    );
+    const accounts = await client.query("SELECT COUNT(*)::int AS count FROM accounts");
+    console.log(`Database ready: ${accounts.rows[0].count} accounts`);
   } finally {
     await client.end();
   }

@@ -14,8 +14,8 @@ export default function HomePage() {
             Тихая сила точной игры.
           </h1>
           <p className="muted mt-5 max-w-lg text-base leading-7 sm:text-lg">
-            Kaissa собирает доску, профиль и будущие партии в спокойный интерфейс.
-            Сейчас готов фундамент: навигация, страницы и база данных.
+            Создайте аккаунт, подтвердите почту и откройте собственный профиль.
+            Партии появятся на следующем этапе.
           </p>
           <div className="mt-7 flex flex-col gap-3 sm:flex-row">
             <ButtonLink href="/play">Открыть доску</ButtonLink>
@@ -31,24 +31,24 @@ export default function HomePage() {
 
       <section className="mt-14 grid gap-4 md:grid-cols-3">
         <Card className="p-5">
+          <p className="eyebrow">Аккаунт</p>
+          <h2 className="display mt-3 text-2xl">Вход и регистрация</h2>
+          <p className="muted mt-3 text-sm leading-6">
+            Почта, пароль, подтверждение и восстановление доступа хранятся в базе.
+          </p>
+        </Card>
+        <Card className="p-5">
+          <p className="eyebrow">Профиль</p>
+          <h2 className="display mt-3 text-2xl">Своя страница</h2>
+          <p className="muted mt-3 text-sm leading-6">
+            У каждого аккаунта есть никнейм, аватар, статистика и настройки приватности.
+          </p>
+        </Card>
+        <Card className="p-5">
           <p className="eyebrow">Доска</p>
           <h2 className="display mt-3 text-2xl">Игровая страница</h2>
           <p className="muted mt-3 text-sm leading-6">
-            Визуальная основа партии: часы, доска и список ходов. Правила появятся позже.
-          </p>
-        </Card>
-        <Card className="p-5">
-          <p className="eyebrow">Кабинет</p>
-          <h2 className="display mt-3 text-2xl">Профиль игрока</h2>
-          <p className="muted mt-3 text-sm leading-6">
-            Карточка, рейтинг и история читаются из PostgreSQL, без игровой логики.
-          </p>
-        </Card>
-        <Card className="p-5">
-          <p className="eyebrow">Вход</p>
-          <h2 className="display mt-3 text-2xl">Аккаунт</h2>
-          <p className="muted mt-3 text-sm leading-6">
-            Страницы входа и регистрации уже в навигации. Авторизация будет следующим шагом.
+            Доска остаётся визуальной основой. Ходы и рейтинг партий подключим позже.
           </p>
         </Card>
       </section>
@@ -81,17 +81,11 @@ async function PlatformStatus() {
   }
 
   return (
-    <Card className="mt-8 flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
-      <div>
-        <p className="eyebrow">База данных</p>
-        <p className="mt-2 text-sm leading-6 text-[var(--ink-soft)]">
-          PostgreSQL подключена. Игроков в каталоге: {snapshot.playerCount}.
-          Демонстрационных партий: {snapshot.gameCount}.
-        </p>
-      </div>
-      <ButtonLink href="/profile" variant="secondary">
-        Смотреть профиль @{snapshot.featuredHandle}
-      </ButtonLink>
+    <Card className="mt-8 p-5">
+      <p className="eyebrow">База данных</p>
+      <p className="mt-2 text-sm leading-6 text-[var(--ink-soft)]">
+        PostgreSQL подключена. Аккаунтов в базе: {snapshot.accountCount}.
+      </p>
     </Card>
   );
 }
