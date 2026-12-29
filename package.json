@@ -7,12 +7,14 @@
     "build": "prisma generate && next build",
     "start": "next start",
     "lint": "eslint",
+    "test": "tsx --test src/lib/chess/rules.test.ts",
     "postinstall": "prisma generate",
     "db:setup": "tsx prisma/seed.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
+    "chess.js": "^1.4.0",
     "dotenv": "^18.0.10",
     "next": "16.5.3",
     "pg": "^8.23.1",

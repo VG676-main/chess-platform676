@@ -222,7 +222,8 @@ input {
 
 @media (prefers-reduced-motion: reduce) {
   .btn,
-  .rise {
+  .rise,
+  .piece-token {
     animation: none;
     transition: none;
   }
