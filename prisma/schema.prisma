@@ -1,0 +1,38 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Player {
+  id          String   @id
+  handle      String   @unique
+  displayName String   @map("display_name")
+  title       String?
+  rating      Int      @default(1200)
+  country     String?
+  bio         String?
+  createdAt   DateTime @default(now()) @map("created_at")
+  whiteGames  Game[]   @relation("WhiteGames")
+  blackGames  Game[]   @relation("BlackGames")
+
+  @@map("players")
+}
+
+model Game {
+  id          String   @id
+  whiteId     String   @map("white_id")
+  blackId     String   @map("black_id")
+  result      String
+  timeControl String   @map("time_control")
+  playedAt    DateTime @default(now()) @map("played_at")
+  white       Player   @relation("WhiteGames", fields: [whiteId], references: [id])
+  black       Player   @relation("BlackGames", fields: [blackId], references: [id])
+
+  @@index([whiteId])
+  @@index([blackId])
+  @@map("games")
+}
