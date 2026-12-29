@@ -96,18 +96,3 @@ export async function getProfileSnapshot(
     };
   });
 }
-
-export async function getDatabaseHealth(): Promise<{
-  ok: true;
-  playerCount: number;
-  gameCount: number;
-}> {
-  return withDatabase(async (prisma) => {
-    await prisma.$queryRaw`SELECT 1`;
-    const [playerCount, gameCount] = await Promise.all([
-      prisma.player.count(),
-      prisma.game.count(),
-    ]);
-    return { ok: true, playerCount, gameCount };
-  });
-}

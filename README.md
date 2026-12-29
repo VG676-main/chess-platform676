@@ -24,7 +24,7 @@ npm run db:setup
 npm run dev
 ```
 
-Проверка базы: `GET /api/health`.
+Проверка базы: главная и профиль читают игроков и партии из PostgreSQL.
 
 ## Страницы
 
