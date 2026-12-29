@@ -148,7 +148,8 @@ export function MatchRoom({
         </Card>
       ) : (
         <ChessGame
-          key={`${match.id}-${match.version}`}
+          key={match.id}
+          persistKey={match.id}
           serverSans={sans}
           playerColor={match.yourColor ?? undefined}
           allowMove={match.yourTurn}

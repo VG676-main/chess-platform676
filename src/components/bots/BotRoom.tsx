@@ -97,7 +97,8 @@ export function BotRoom({ initial }: { initial: BotGameView }) {
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
       <ChessGame
-        key={`${game.id}-${game.version}`}
+        key={game.id}
+        persistKey={game.id}
         initialFen={game.startFen}
         serverSans={game.moves.map((move) => move.san)}
         playerColor={game.playerColor}

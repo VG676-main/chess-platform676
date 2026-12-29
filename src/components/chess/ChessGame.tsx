@@ -5,10 +5,21 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   type PointerEvent as ReactPointerEvent,
 } from "react";
+import dynamic from "next/dynamic";
 import type { Color, Move, PieceSymbol, Square } from "chess.js";
 import { Card } from "@/components/ui/Card";
+import {
+  readBoardMode,
+  readBoardOrientation,
+  serverBoardMode,
+  subscribeBoardMode,
+  subscribeBoardOrientation,
+  writeBoardMode,
+  writeBoardOrientation,
+} from "@/lib/chess/board-view";
 import {
   createGame,
   getOutcome,
@@ -22,6 +33,11 @@ import {
   type GameOutcome,
   type PromotionPiece,
 } from "@/lib/chess/rules";
+
+const Board3D = dynamic(() => import("./Board3D").then((module) => module.Board3D), {
+  ssr: false,
+  loading: () => <p className="muted p-6 text-sm">Готовим объёмную доску…</p>,
+});
 
 const FILES = ["a", "b", "c", "d", "e", "f", "g", "h"] as const;
 const DEFAULT_FEN = createGame().fen();
@@ -83,7 +99,7 @@ function tokensFromGame(game: ReturnType<typeof createGame>): PieceToken[] {
     for (const cell of row) {
       if (!cell) continue;
       tokens.push({
-        id: `${cell.color}-${cell.type}-${cell.square}`,
+        id: `${cell.color}${cell.type}${cell.square}`,
         square: cell.square,
         type: cell.type,
         color: cell.color,
@@ -175,6 +191,7 @@ export function ChessGame({
   allowMove = true,
   onMoveRequest,
   localControls = true,
+  persistKey = "local",
 }: {
   initialFen?: string;
   serverSans?: string[];
@@ -182,6 +199,7 @@ export function ChessGame({
   allowMove?: boolean;
   onMoveRequest?: (move: RemoteMoveRequest) => Promise<boolean>;
   localControls?: boolean;
+  persistKey?: string;
 }) {
   const gameRef = useRef<ReturnType<typeof createGame> | null>(null);
   const startFenRef = useRef(initialFen);
@@ -198,9 +216,13 @@ export function ChessGame({
   );
   const [selected, setSelected] = useState<Square | null>(null);
   const [targets, setTargets] = useState<Square[]>([]);
-  const [orientation, setOrientation] = useState<Orientation>(
-    playerColor === "b" ? "black" : "white",
+  const defaultOrientation: Orientation = playerColor === "b" ? "black" : "white";
+  const orientation = useSyncExternalStore(
+    subscribeBoardOrientation,
+    () => readBoardOrientation(persistKey, defaultOrientation),
+    () => defaultOrientation,
   );
+  const mode = useSyncExternalStore(subscribeBoardMode, readBoardMode, serverBoardMode);
   const [pending, setPending] = useState<PendingPromotion | null>(null);
   const [promotionOptions, setPromotionOptions] = useState<PromotionPiece[]>([]);
   const [claimedDraw, setClaimedDraw] = useState<string | null>(null);
@@ -222,6 +244,30 @@ export function ChessGame({
       files.map((file) => `${file}${rank}` as Square),
     );
   }, [orientation]);
+
+  const serverSansKey = serverSans?.join("\n") ?? "";
+
+  useEffect(() => {
+    if (!serverSans) return;
+    const previous = gameRef.current;
+    const next = gameFromSans(startFenRef.current, serverSans);
+    const previousCount = previous?.history().length ?? 0;
+    gameRef.current = next;
+    setView(readView(next, startFenRef.current));
+    if (previous && next.history().length >= previousCount) {
+      const played = next.history({ verbose: true }).slice(previousCount);
+      if (played.length > 0) {
+        setTokens((current) => played.reduce((tokens, move) => applyMoveToTokens(tokens, move), current));
+      }
+    } else {
+      setTokens(tokensFromGame(next));
+    }
+    setSelected(null);
+    setTargets([]);
+    setPending(null);
+    setPromotionOptions([]);
+    setDrag(null);
+  }, [serverSans, serverSansKey]);
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
@@ -424,8 +470,28 @@ export function ChessGame({
           name={topColor === "w" ? "Белые" : "Чёрные"}
           detail={!finished && view.turn === topColor ? "Ход" : "Ожидание"}
         />
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Режим доски">
+          {(
+            [
+              ["2d", "2D"],
+              ["3d", "3D"],
+              ["hybrid", "Hybrid"],
+            ] as const
+          ).map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              className={mode === value ? "btn btn-primary" : "btn btn-secondary"}
+              aria-pressed={mode === value}
+              onClick={() => writeBoardMode(value)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
         <div className="flex justify-center">
           <div className="relative w-full max-w-[560px] rounded-[22px] border border-[var(--line-strong)] bg-[var(--paper)] p-2 shadow-[var(--shadow)]">
+            {mode === "2d" ? (
             <div
               ref={boardRef}
               className="relative grid grid-cols-8 overflow-visible rounded-[16px] touch-none"
@@ -565,6 +631,26 @@ export function ChessGame({
                 ) : null}
               </div>
             </div>
+            ) : (
+              <Board3D
+                pieces={tokens}
+                selected={selected}
+                targets={targets}
+                lastMove={lastMove ? { from: lastMove.from, to: lastMove.to } : null}
+                checkSquare={view.checkKing}
+                orientation={orientation}
+                mode={mode === "hybrid" ? "hybrid" : "3d"}
+                canPick={(square) => {
+                  if (!canAct || finished || pending) return false;
+                  const piece = tokens.find((token) => token.square === square);
+                  return Boolean(piece && piece.color === view.turn && (!playerColor || piece.color === playerColor));
+                }}
+                onSquare={activateSquare}
+                onDrop={(from, to) => {
+                  void commitMove(from, to);
+                }}
+              />
+            )}
 
             {pending ? (
               <div className="absolute inset-0 z-30 grid place-items-center rounded-[22px] bg-[rgba(28,36,33,0.35)] p-4">
@@ -654,7 +740,10 @@ export function ChessGame({
             type="button"
             className="btn btn-secondary"
             onClick={() =>
-              setOrientation((value) => (value === "white" ? "black" : "white"))
+              writeBoardOrientation(
+                persistKey,
+                orientation === "white" ? "black" : "white",
+              )
             }
           >
             Перевернуть доску
