@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default function VerifyEmailPage({
   searchParams,
 }: {
-  searchParams: Promise<{ token?: string }>;
+  searchParams: Promise<{ token?: string; next?: string }>;
 }) {
   return (
     <div className="page-shell">
@@ -26,14 +26,18 @@ export default function VerifyEmailPage({
 async function VerifyContent({
   searchParams,
 }: {
-  searchParams: Promise<{ token?: string }>;
+  searchParams: Promise<{ token?: string; next?: string }>;
 }) {
   const session = await getSessionAccount();
   const params = await searchParams;
 
   return (
     <>
-      <VerifyPanel token={params.token ?? ""} email={session?.email ?? null} />
+      <VerifyPanel
+        token={params.token ?? ""}
+        email={session?.email ?? null}
+        next={params.next ?? ""}
+      />
       {isDevelopmentMailboxEnabled() ? (
         <p className="muted mx-auto mt-4 max-w-lg text-sm">
           В режиме разработки письма можно открыть в{" "}

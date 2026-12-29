@@ -9,6 +9,8 @@ import {
   getSessionAccount,
 } from "@/server/session";
 import { createSecretToken, hashToken } from "@/server/tokens";
+import { safeReturnPath } from "@/lib/return-path";
+import { consumeReturnPath, rememberReturnPath } from "@/server/return-path";
 import {
   normalizeEmail,
   normalizeNickname,
@@ -108,6 +110,7 @@ export async function registerAccount(input: {
   email: string;
   nickname: string;
   password: string;
+  next?: string;
 }): Promise<ActionResult> {
   const emailError = validateEmail(input.email);
   if (emailError) return { ok: false, message: emailError };
@@ -172,12 +175,17 @@ export async function registerAccount(input: {
 
   const mail = await deliverVerification(accountId, email);
   await createSession(accountId);
+  const next = safeReturnPath(input.next);
+  await rememberReturnPath(next);
+  const verifyPath = next
+    ? `/verify-email?next=${encodeURIComponent(next)}`
+    : "/verify-email";
 
   if (mail.delivered) {
     return {
       ok: true,
       message: "Аккаунт создан. Мы отправили письмо для подтверждения почты.",
-      redirectTo: "/verify-email",
+      redirectTo: verifyPath,
     };
   }
 
@@ -186,7 +194,7 @@ export async function registerAccount(input: {
       ok: true,
       message:
         "Аккаунт создан. Письмо сохранено в локальном почтовом ящике для проверки.",
-      redirectTo: "/verify-email",
+      redirectTo: verifyPath,
     };
   }
 
@@ -194,13 +202,14 @@ export async function registerAccount(input: {
     ok: true,
     message:
       "Аккаунт создан, но письмо подтверждения сейчас отправить нельзя. Запросите его позже.",
-    redirectTo: "/verify-email",
+    redirectTo: verifyPath,
   };
 }
 
 export async function loginAccount(input: {
   email: string;
   password: string;
+  next?: string;
 }): Promise<ActionResult> {
   const emailError = validateEmail(input.email);
   if (emailError) return { ok: false, message: emailError };
@@ -243,19 +252,21 @@ export async function loginAccount(input: {
     prisma.loginAttempt.deleteMany({ where: { emailNormalized } }),
   );
   await createSession(account.id);
+  const next = safeReturnPath(input.next);
+  await rememberReturnPath(next);
 
   if (!account.emailVerifiedAt) {
     return {
       ok: true,
       message: "Вход выполнен. Подтвердите электронную почту.",
-      redirectTo: "/verify-email",
+      redirectTo: next ? `/verify-email?next=${encodeURIComponent(next)}` : "/verify-email",
     };
   }
 
   return {
     ok: true,
     message: "Вход выполнен.",
-    redirectTo: "/profile",
+    redirectTo: next ?? "/profile",
   };
 }
 
@@ -264,7 +275,10 @@ export async function logoutAccount(): Promise<ActionResult> {
   return { ok: true, message: "Вы вышли из аккаунта.", redirectTo: "/" };
 }
 
-export async function verifyEmailToken(token: string): Promise<ActionResult> {
+export async function verifyEmailToken(
+  token: string,
+  next?: string,
+): Promise<ActionResult> {
   if (!token) {
     return { ok: false, message: "Ссылка подтверждения неполная." };
   }
@@ -306,7 +320,7 @@ export async function verifyEmailToken(token: string): Promise<ActionResult> {
   return {
     ok: true,
     message: "Электронная почта подтверждена.",
-    redirectTo: "/profile",
+    redirectTo: safeReturnPath(next) ?? (await consumeReturnPath("/profile")),
   };
 }
 

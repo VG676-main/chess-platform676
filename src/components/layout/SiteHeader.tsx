@@ -4,8 +4,10 @@ import { primaryNav } from "@/lib/navigation";
 
 export function SiteHeader({
   nickname,
+  unread = 0,
 }: {
   nickname: string | null;
+  unread?: number;
 }) {
   return (
     <header className="sticky top-0 z-30 border-b border-[var(--line)] bg-[color-mix(in_srgb,var(--ivory)_82%,white)] backdrop-blur-xl">
@@ -32,6 +34,9 @@ export function SiteHeader({
         <div className="hidden items-center gap-2 md:flex">
           {nickname ? (
             <>
+              <Link href="/play" className="btn btn-ghost min-h-11 px-4">
+                {unread > 0 ? `Ходы: ${unread}` : "Мои партии"}
+              </Link>
               <Link href="/settings" className="btn btn-ghost min-h-11 px-4">
                 {nickname}
               </Link>

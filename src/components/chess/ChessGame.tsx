@@ -49,6 +49,20 @@ type BoardView = {
 type PendingPromotion = { from: Square; to: Square };
 type DragState = { from: Square; x: number; y: number };
 
+export type RemoteMoveRequest = {
+  from: Square;
+  to: Square;
+  promotion?: PromotionPiece;
+};
+
+function gameFromSans(startFen: string, sans?: string[]) {
+  const game = createGame(startFen);
+  for (const san of sans ?? []) {
+    game.move(san);
+  }
+  return game;
+}
+
 function readView(
   game: ReturnType<typeof createGame>,
   startFen: string,
@@ -154,29 +168,50 @@ function statusText(outcome: GameOutcome, claimedDraw: string | null): string {
   return outcomeLabel(outcome);
 }
 
-export function ChessGame({ initialFen = DEFAULT_FEN }: { initialFen?: string }) {
+export function ChessGame({
+  initialFen = DEFAULT_FEN,
+  serverSans,
+  playerColor,
+  allowMove = true,
+  onMoveRequest,
+  localControls = true,
+}: {
+  initialFen?: string;
+  serverSans?: string[];
+  playerColor?: Color;
+  allowMove?: boolean;
+  onMoveRequest?: (move: RemoteMoveRequest) => Promise<boolean>;
+  localControls?: boolean;
+}) {
   const gameRef = useRef<ReturnType<typeof createGame> | null>(null);
   const startFenRef = useRef(initialFen);
+  const serverSansRef = useRef(serverSans);
   const boardRef = useRef<HTMLDivElement>(null);
   const dragOrigin = useRef<{ from: Square; x: number; y: number } | null>(null);
   const suppressClick = useRef(false);
 
   const [view, setView] = useState<BoardView>(() =>
-    readView(createGame(initialFen), initialFen),
+    readView(gameFromSans(initialFen, serverSans), initialFen),
   );
   const [tokens, setTokens] = useState<PieceToken[]>(() =>
-    tokensFromGame(createGame(initialFen)),
+    tokensFromGame(gameFromSans(initialFen, serverSans)),
   );
   const [selected, setSelected] = useState<Square | null>(null);
   const [targets, setTargets] = useState<Square[]>([]);
-  const [orientation, setOrientation] = useState<Orientation>("white");
+  const [orientation, setOrientation] = useState<Orientation>(
+    playerColor === "b" ? "black" : "white",
+  );
   const [pending, setPending] = useState<PendingPromotion | null>(null);
   const [promotionOptions, setPromotionOptions] = useState<PromotionPiece[]>([]);
   const [claimedDraw, setClaimedDraw] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const [drag, setDrag] = useState<DragState | null>(null);
-
+  const [submitting, setSubmitting] = useState(false);
   const finished = isFinished(view.outcome) || Boolean(claimedDraw);
+  const canAct =
+    allowMove &&
+    !submitting &&
+    (!playerColor || view.turn === playerColor);
   const lastMove = view.history.at(-1);
 
   const squares = useMemo(() => {
@@ -205,7 +240,7 @@ export function ChessGame({ initialFen = DEFAULT_FEN }: { initialFen?: string })
 
   function game() {
     if (!gameRef.current) {
-      gameRef.current = createGame(startFenRef.current);
+      gameRef.current = gameFromSans(startFenRef.current, serverSansRef.current);
     }
     return gameRef.current;
   }
@@ -222,9 +257,35 @@ export function ChessGame({ initialFen = DEFAULT_FEN }: { initialFen?: string })
     setMessage("");
   }
 
-  function commitMove(from: Square, to: Square, promotion?: PromotionPiece) {
-    if (finished || claimedDraw) return;
+  async function commitMove(from: Square, to: Square, promotion?: PromotionPiece) {
+    if (finished || claimedDraw || !canAct) return;
     const current = game();
+    const preview = createGame(current.fen());
+    const probe = tryMove(preview, from, to, promotion);
+    if (!probe.ok) {
+      if (probe.reason === "promotion-required") {
+        setPending({ from, to });
+        setPromotionOptions(promotionChoices(current, from, to));
+        return;
+      }
+      setMessage("Этот ход недопустим по правилам шахмат.");
+      clearSelection();
+      return;
+    }
+
+    if (onMoveRequest) {
+      setSubmitting(true);
+      const accepted = await onMoveRequest({ from, to, promotion });
+      setSubmitting(false);
+      if (!accepted) {
+        setMessage("Сервер не принял ход. Позиция обновлена.");
+      }
+      clearSelection();
+      setPending(null);
+      setPromotionOptions([]);
+      return;
+    }
+
     const result = tryMove(current, from, to, promotion, startFenRef.current);
     if (!result.ok) {
       if (result.reason === "promotion-required") {
@@ -253,7 +314,7 @@ export function ChessGame({ initialFen = DEFAULT_FEN }: { initialFen?: string })
   }
 
   function activateSquare(square: Square) {
-    if (finished || pending) return;
+    if (finished || pending || !canAct) return;
     const piece = tokens.find((token) => token.square === square);
 
     if (selected) {
@@ -275,9 +336,10 @@ export function ChessGame({ initialFen = DEFAULT_FEN }: { initialFen?: string })
   }
 
   function onPointerDown(square: Square, event: ReactPointerEvent<HTMLButtonElement>) {
-    if (finished || pending) return;
+    if (finished || pending || !canAct) return;
     const piece = tokens.find((token) => token.square === square);
     if (!piece || piece.color !== view.turn) return;
+    if (playerColor && piece.color !== playerColor) return;
     dragOrigin.current = { from: square, x: event.clientX, y: event.clientY };
     event.currentTarget.setPointerCapture(event.pointerId);
   }
@@ -597,20 +659,24 @@ export function ChessGame({ initialFen = DEFAULT_FEN }: { initialFen?: string })
           >
             Перевернуть доску
           </button>
-          <button
-            type="button"
-            className="btn btn-secondary"
-            onClick={claimDraw}
-            disabled={
-              !(view.outcome.kind === "threefold" || view.outcome.kind === "fifty") ||
-              Boolean(claimedDraw)
-            }
-          >
-            Потребовать ничью
-          </button>
-          <button type="button" className="btn btn-primary" onClick={resetGame}>
-            Новая партия
-          </button>
+          {localControls ? (
+            <>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={claimDraw}
+                disabled={
+                  !(view.outcome.kind === "threefold" || view.outcome.kind === "fifty") ||
+                  Boolean(claimedDraw)
+                }
+              >
+                Потребовать ничью
+              </button>
+              <button type="button" className="btn btn-primary" onClick={resetGame}>
+                Новая партия
+              </button>
+            </>
+          ) : null}
         </div>
       </Card>
     </div>

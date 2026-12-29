@@ -6,7 +6,13 @@ import { loginAction } from "@/server/actions";
 
 const initialState = { ok: false, message: "" };
 
-export function LoginForm({ resetDone = false }: { resetDone?: boolean }) {
+export function LoginForm({
+  resetDone = false,
+  next = "",
+}: {
+  resetDone?: boolean;
+  next?: string;
+}) {
   const [email, setEmail] = useState("");
   const [state, action, pending] = useActionState(
     async (_prev: typeof initialState, formData: FormData) => loginAction(formData),
@@ -15,6 +21,7 @@ export function LoginForm({ resetDone = false }: { resetDone?: boolean }) {
 
   return (
     <form className="card rise mx-auto w-full max-w-md p-6 sm:p-8" action={action}>
+      {next ? <input type="hidden" name="next" value={next} /> : null}
       <p className="eyebrow">С возвращением</p>
       <h1 className="display mt-3 text-4xl">Вход</h1>
       <p className="muted mt-3 text-sm leading-6">
@@ -67,7 +74,10 @@ export function LoginForm({ resetDone = false }: { resetDone?: boolean }) {
       </p>
       <p className="muted mt-2 text-sm">
         Ещё нет аккаунта?{" "}
-        <Link href="/register" className="font-bold text-[var(--pine-deep)] underline-offset-4 hover:underline">
+        <Link
+          href={next ? `/register?next=${encodeURIComponent(next)}` : "/register"}
+          className="font-bold text-[var(--pine-deep)] underline-offset-4 hover:underline"
+        >
           Зарегистрироваться
         </Link>
       </p>

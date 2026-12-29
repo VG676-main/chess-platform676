@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { MobileNav } from "@/components/layout/MobileNav";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
+import { countUnreadNotifications } from "@/server/matches";
 import { getSessionAccount } from "@/server/session";
 
 export function AppChrome({ children }: { children: React.ReactNode }) {
@@ -21,7 +22,9 @@ export function AppChrome({ children }: { children: React.ReactNode }) {
 
 async function SignedInHeader() {
   const session = await getSessionAccount();
-  return <SiteHeader nickname={session?.nickname ?? null} />;
+  const unread =
+    session?.emailVerified ? await countUnreadNotifications(session.id) : 0;
+  return <SiteHeader nickname={session?.nickname ?? null} unread={unread} />;
 }
 
 async function SignedInMobileNav() {

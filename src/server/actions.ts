@@ -19,10 +19,12 @@ function readString(formData: FormData, key: string): string {
 }
 
 export async function registerAction(formData: FormData) {
+  const next = readString(formData, "next");
   const result = await registerAccount({
     email: readString(formData, "email"),
     nickname: readString(formData, "nickname"),
     password: readString(formData, "password"),
+    next,
   });
   if (result.ok && result.redirectTo) {
     redirect(result.redirectTo);
@@ -34,6 +36,7 @@ export async function loginAction(formData: FormData) {
   const result = await loginAccount({
     email: readString(formData, "email"),
     password: readString(formData, "password"),
+    next: readString(formData, "next"),
   });
   if (result.ok && result.redirectTo) {
     redirect(result.redirectTo);
@@ -47,7 +50,10 @@ export async function logoutAction() {
 }
 
 export async function verifyEmailAction(formData: FormData) {
-  const result = await verifyEmailToken(readString(formData, "token"));
+  const result = await verifyEmailToken(
+    readString(formData, "token"),
+    readString(formData, "next"),
+  );
   if (result.ok && result.redirectTo) {
     redirect(result.redirectTo);
   }

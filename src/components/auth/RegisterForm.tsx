@@ -7,7 +7,7 @@ import { registerAction } from "@/server/actions";
 
 const initialState = { ok: false, message: "" };
 
-export function RegisterForm() {
+export function RegisterForm({ next = "" }: { next?: string }) {
   const [email, setEmail] = useState("");
   const [nickname, setNickname] = useState("");
   const [state, action, pending] = useActionState(
@@ -17,6 +17,7 @@ export function RegisterForm() {
 
   return (
     <form className="card rise mx-auto w-full max-w-md p-6 sm:p-8" action={action}>
+      {next ? <input type="hidden" name="next" value={next} /> : null}
       <p className="eyebrow">Новый аккаунт</p>
       <h1 className="display mt-3 text-4xl">Регистрация</h1>
       <p className="muted mt-3 text-sm leading-6">

@@ -30,6 +30,11 @@ model Account {
   tokens             AuthToken[]
   whiteGames         Game[]    @relation("WhiteGames")
   blackGames         Game[]    @relation("BlackGames")
+  createdMatches     Match[]   @relation("CreatedMatches")
+  opponentMatches    Match[]   @relation("OpponentMatches")
+  whiteMatches       Match[]   @relation("WhiteMatches")
+  blackMatches       Match[]   @relation("BlackMatches")
+  notifications      Notification[]
   ratingHistory      RatingPoint[]
   achievements       AccountAchievement[]
 
@@ -108,6 +113,77 @@ model AccountAchievement {
 
   @@id([accountId, achievementId])
   @@map("account_achievements")
+}
+
+model Match {
+  id               String    @id
+  inviteToken      String    @unique @map("invite_token")
+  creatorId        String    @map("creator_id")
+  opponentId       String?   @map("opponent_id")
+  creatorColor     String    @map("creator_color")
+  whiteId          String?   @map("white_id")
+  blackId          String?   @map("black_id")
+  status           String
+  fen              String
+  version          Int       @default(0)
+  responseDays     Int?      @map("response_days")
+  turnDeadlineAt   DateTime? @map("turn_deadline_at")
+  drawOfferedBy    String?   @map("draw_offered_by")
+  result           String?
+  endReason        String?   @map("end_reason")
+  rematchOf        String?   @map("rematch_of")
+  rematchOfferedBy String?   @map("rematch_offered_by")
+  rematchMatchId   String?   @map("rematch_match_id")
+  recordedGameId   String?   @map("recorded_game_id")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  startedAt        DateTime? @map("started_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+  finishedAt       DateTime? @map("finished_at")
+  lastMoveAt       DateTime? @map("last_move_at")
+  creator          Account   @relation("CreatedMatches", fields: [creatorId], references: [id])
+  opponent         Account?  @relation("OpponentMatches", fields: [opponentId], references: [id])
+  white            Account?  @relation("WhiteMatches", fields: [whiteId], references: [id])
+  black            Account?  @relation("BlackMatches", fields: [blackId], references: [id])
+  moves            MatchMove[]
+  notifications    Notification[]
+
+  @@index([creatorId, status])
+  @@index([opponentId, status])
+  @@map("matches")
+}
+
+model MatchMove {
+  id           String   @id
+  matchId      String   @map("match_id")
+  ply          Int
+  clientMoveId String   @map("client_move_id")
+  san          String
+  fromSquare   String   @map("from_square")
+  toSquare     String   @map("to_square")
+  promotion    String?
+  fenAfter     String   @map("fen_after")
+  playedBy     String   @map("played_by")
+  createdAt    DateTime @default(now()) @map("created_at")
+  match        Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@unique([matchId, ply])
+  @@unique([matchId, clientMoveId])
+  @@map("match_moves")
+}
+
+model Notification {
+  id        String    @id
+  accountId String    @map("account_id")
+  matchId   String?   @map("match_id")
+  kind      String
+  body      String
+  readAt    DateTime? @map("read_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+  account   Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  match     Match?    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@index([accountId, createdAt])
+  @@map("notifications")
 }
 
 model EmailOutbox {

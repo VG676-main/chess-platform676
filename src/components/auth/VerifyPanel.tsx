@@ -8,9 +8,11 @@ const initialState = { ok: false, message: "" };
 export function VerifyPanel({
   token,
   email,
+  next = "",
 }: {
   token: string;
   email: string | null;
+  next?: string;
 }) {
   const [verifyState, verifyAction, verifyPending] = useActionState(
     async (_prev: typeof initialState, formData: FormData) => verifyEmailAction(formData),
@@ -34,6 +36,7 @@ export function VerifyPanel({
       {token ? (
         <form className="mt-6" action={verifyAction}>
           <input type="hidden" name="token" value={token} />
+          {next ? <input type="hidden" name="next" value={next} /> : null}
           <button type="submit" className="btn btn-primary" disabled={verifyPending}>
             {verifyPending ? "Подтверждаем…" : "Подтвердить почту"}
           </button>
