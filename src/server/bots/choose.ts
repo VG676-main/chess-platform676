@@ -1,4 +1,5 @@
 import { Chess } from "chess.js";
+import { getCharacter } from "@/lib/bots/characters";
 import { bookMove } from "@/lib/bots/openings";
 import { personalityBonus, type ArchetypeId } from "@/lib/bots/personalities";
 import { strengthSettings } from "@/lib/bots/strength";
@@ -67,6 +68,7 @@ export async function chooseBotMove(input: {
   search?: (request: Parameters<StockfishEngine["search"]>[0]) => ReturnType<StockfishEngine["search"]>;
 }): Promise<ChosenMove> {
   const settings = strengthSettings(input.elo);
+  const character = getCharacter(input.characterId);
   if (input.useBook !== false) {
     const booked = bookMove({
       fen: input.fen,
@@ -75,6 +77,9 @@ export async function chooseBotMove(input: {
       archetype: input.archetype,
       characterId: input.characterId,
       preferredFamilies: input.preferredFamilies,
+      preferredLines: character?.preferredLines,
+      whiteFirstMove: character?.whiteFirstMove,
+      openingBonus: character?.openingBonus,
     });
     if (booked) {
       const game = new Chess(input.fen);
@@ -92,7 +97,11 @@ export async function chooseBotMove(input: {
 
   const search = input.search ?? searchPosition;
   const endgameBoost =
-    pieceCount(input.fen) <= 14 ? Math.round(strengthSettings(input.elo).depth * 0 + (input.archetype === "endgame-master" ? 2 : 1)) : 0;
+    pieceCount(input.fen) <= 14
+      ? input.archetype === "endgame-master" || input.characterId === "bobby-the-legend" || input.characterId === "legend"
+        ? 2
+        : 1
+      : 0;
 
   const missRoll = hashText(`${input.elo}:${input.fen}:miss`) % 100;
   const useShallow = settings.shallowMiss && missRoll < settings.missChance;
@@ -118,8 +127,8 @@ export async function chooseBotMove(input: {
     const limited = candidates.find((item) => item.uci === result.bestmove);
     const limitedScore = limited?.score ?? (candidates[0] ? candidates[0].score : 0);
     const ranked = [...candidates].sort((a, b) => {
-      const bonusA = personalityBonus(input.fen, a.uci, input.archetype, input.elo);
-      const bonusB = personalityBonus(input.fen, b.uci, input.archetype, input.elo);
+      const bonusA = personalityBonus(input.fen, a.uci, input.archetype, input.elo, input.characterId);
+      const bonusB = personalityBonus(input.fen, b.uci, input.archetype, input.elo, input.characterId);
       return b.score + bonusB - (a.score + bonusA);
     });
     const personalityPick = ranked.find((item) => item.score >= limitedScore - settings.inaccuracyCp);
@@ -135,7 +144,7 @@ export async function chooseBotMove(input: {
     const ranked = candidates
       .map((item) => ({
         ...item,
-        ranked: item.score + personalityBonus(input.fen, item.uci, input.archetype, input.elo),
+        ranked: item.score + personalityBonus(input.fen, item.uci, input.archetype, input.elo, input.characterId),
       }))
       .sort((a, b) => b.ranked - a.ranked);
 

@@ -29,7 +29,7 @@ export const openingLines: OpeningLine[] = [
   { id: "italian-attack", name: "Итальянская партия, атака", family: "italian", moves: ["e4", "e5", "Nf3", "Nc6", "Bc4", "Bc5", "b4", "Bb6", "a4", "a6"], minElo: 700, styles: ["aggressor", "romantic", "trap-lover", "risky"] },
   { id: "spanish-closed", name: "Испанская партия", family: "spanish", moves: ["e4", "e5", "Nf3", "Nc6", "Bb5", "a6", "Ba4", "Nf6", "O-O", "Be7", "Re1", "b5", "Bb3", "d6"], minElo: 900, styles: ["strategist", "positional", "opening-specialist", "universal"] },
   { id: "spanish-berlin", name: "Берлинская защита", family: "spanish", moves: ["e4", "e5", "Nf3", "Nc6", "Bb5", "Nf6", "O-O", "Nxe4", "d4", "Nd6"], minElo: 1400, styles: ["defender", "practical", "endgame-master", "counter"] },
-  { id: "sicilian-najdorf", name: "Сицилианская защита", family: "sicilian", moves: ["e4", "c5", "Nf3", "d6", "d4", "cxd4", "Nxd4", "Nf6", "Nc3", "a6"], minElo: 1100, styles: ["tactician", "counter", "risky", "aggressor"] },
+  { id: "sicilian-najdorf", name: "Сицилианская защита Найдорфа", family: "sicilian", moves: ["e4", "c5", "Nf3", "d6", "d4", "cxd4", "Nxd4", "Nf6", "Nc3", "a6"], minElo: 1100, styles: ["tactician", "counter", "risky", "aggressor", "strategist"] },
   { id: "sicilian-classical", name: "Сицилианская, классика", family: "sicilian", moves: ["e4", "c5", "Nf3", "Nc6", "d4", "cxd4", "Nxd4", "Nf6", "Nc3", "d6"], minElo: 800, styles: ["universal", "opening-specialist", "tactician"] },
   { id: "sicilian-alapin", name: "Сицилианская, Алапин", family: "sicilian", moves: ["e4", "c5", "c3", "Nf6", "e5", "Nd5", "d4", "cxd4"], minElo: 1000, styles: ["practical", "strategist", "positional"] },
   { id: "french-advance", name: "Французская защита", family: "french", moves: ["e4", "e6", "d4", "d5", "e5", "c5", "c3", "Nc6", "Nf3", "Qb6"], minElo: 800, styles: ["defender", "counter", "positional", "patient"] },
@@ -88,16 +88,23 @@ export function bookMove(input: {
   archetype: ArchetypeId;
   characterId: string;
   preferredFamilies: OpeningFamily[];
+  preferredLines?: string[];
+  whiteFirstMove?: string;
+  openingBonus?: number;
 }): { san: string; name: string } | null {
   const style = archetypes[input.archetype];
   const depthLimit =
-    input.elo < 700 ? Math.min(4, style.openingDepth) : input.elo < 1400 ? style.openingDepth : style.openingDepth + 2;
+    (input.elo < 700 ? Math.min(4, style.openingDepth) : input.elo < 1400 ? style.openingDepth : style.openingDepth + 2) +
+    (input.openingBonus ?? 0);
   if (input.historyLength >= depthLimit) return null;
   if (input.elo < 350 && input.historyLength >= 2 && hashText(input.fen) % 3 === 0) return null;
 
-  const options = (book.get(positionKey(input.fen)) ?? []).filter(
-    (item) => item.line.minElo <= input.elo + 250,
-  );
+  const turn = new Chess(input.fen).turn();
+  const options = (book.get(positionKey(input.fen)) ?? []).filter((item) => {
+    if (item.line.minElo > input.elo + 250) return false;
+    if (input.whiteFirstMove && input.historyLength === 0 && turn === "w" && item.san !== input.whiteFirstMove) return false;
+    return true;
+  });
   if (options.length === 0) return null;
 
   const ranked = options
@@ -105,6 +112,7 @@ export function bookMove(input: {
       let score = 10;
       if (item.line.styles.includes(input.archetype)) score += 8;
       if (input.preferredFamilies.includes(item.line.family)) score += 10;
+      if (input.preferredLines?.includes(item.line.id)) score += 18;
       if (input.elo < 800 && item.line.minElo <= 500) score += 4;
       if (input.elo >= 1600 && item.line.minElo >= 900) score += 5;
       if (input.archetype === "unpredictable" && item.line.family === "flank") score += 6;
@@ -124,5 +132,11 @@ export function bookMove(input: {
 export function openingNamesFor(families: OpeningFamily[]) {
   return [
     ...new Set(openingLines.filter((line) => families.includes(line.family)).map((line) => line.name)),
+  ];
+}
+
+export function openingNamesForLines(lineIds: string[]) {
+  return [
+    ...new Set(openingLines.filter((line) => lineIds.includes(line.id)).map((line) => line.name)),
   ];
 }

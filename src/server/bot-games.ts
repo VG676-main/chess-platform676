@@ -305,6 +305,7 @@ async function playBotTurnNow(gameId: string) {
     prepared.character.archetype,
     prepared.game.targetElo,
     thinkFactorForClock(prepared.game.clockId),
+    prepared.character.id,
   );
   await new Promise((resolve) => setTimeout(resolve, Math.min(delay, prepared.game.clockId === "blitz" ? 500 : 1200)));
 
@@ -486,7 +487,7 @@ export async function createBotGame(
         blackMs: clock.initialMs,
         incrementMs: clock.incrementMs,
         turnStartedAt: new Date(),
-        greeting: dialogues ? greetingFor(character!.archetype, character!.name) : null,
+        greeting: dialogues ? greetingFor(character!.archetype, character!.name, character!.motto) : null,
         seriesId,
         tournamentId,
       },

@@ -18,8 +18,8 @@ const greetings: Record<ArchetypeId, string> = {
   patient: "Время есть. Можно играть спокойно.",
 };
 
-export function greetingFor(archetype: ArchetypeId, name: string) {
-  return `${name}: ${greetings[archetype]}`;
+export function greetingFor(archetype: ArchetypeId, name: string, motto?: string) {
+  return `${name}: ${motto ?? greetings[archetype]}`;
 }
 
 export function reactionFor(outcome: "win" | "loss" | "draw", name: string) {

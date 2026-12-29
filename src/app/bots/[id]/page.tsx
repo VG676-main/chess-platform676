@@ -57,6 +57,14 @@ async function CharacterCard({ params }: { params: Promise<{ id: string }> }) {
         </div>
       </div>
       <p className="mt-4 leading-7">{view.bio}</p>
+      {view.motto ? <p className="mt-3 text-sm leading-6">Девиз: «{view.motto}».</p> : null}
+      {view.playNotes.length > 0 ? (
+        <ul className="mt-3 grid gap-1 text-sm leading-6">
+          {view.playNotes.map((note) => (
+            <li key={note}>{note}</li>
+          ))}
+        </ul>
+      ) : null}
       <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
         <div>
           <dt className="font-bold">Стиль</dt>

@@ -4,7 +4,7 @@ import { Chess } from "chess.js";
 import { nextAdaptiveElo } from "@/lib/bots/adaptive";
 import { adaptiveCharacter, characterForElo, characters, getCharacter } from "@/lib/bots/characters";
 import { listStrengthLevels, measuredElo, strengthSettings } from "@/lib/bots/strength";
-import { openingLines } from "@/lib/bots/openings";
+import { bookMove, openingLines } from "@/lib/bots/openings";
 import { tournaments } from "@/lib/bots/tournaments";
 
 describe("bot catalog", () => {
@@ -26,7 +26,10 @@ describe("bot catalog", () => {
       assert.equal(character?.targetElo, elo);
       if (id === "legend") assert.equal(character?.name, "Magnus King of Kings");
       if (id === "sebastian") assert.equal(character?.name, "King of LARP");
-      if (id === "vladimir") assert.equal(character?.name, "Хикару Молния");
+      if (id === "vladimir") assert.equal(character?.name, "Hikaru The Lightning");
+      if (id === "vladimir") assert.equal(character?.roleTitle, "Тактический универсал");
+      if (id === "legend") assert.equal(character?.roleTitle, "Универсал-практик");
+      if (id === "bobby-the-legend") assert.equal(character?.roleTitle, "Классический стратег");
     }
     assert.deepEqual(
       characters.map((item) => item.targetElo),
@@ -37,6 +40,52 @@ describe("bot catalog", () => {
     assert.equal(adaptiveCharacter.name, "mirror?");
     assert.equal(getCharacter("mirror")?.name, "mirror?");
     assert.equal(characterForElo(1000).id === "mirror", false);
+  });
+
+  it("keeps the three expert bots on their stated openings", () => {
+    const bobby = getCharacter("bobby-the-legend");
+    assert.ok(bobby);
+    const first = bookMove({
+      fen: new Chess().fen(),
+      historyLength: 0,
+      elo: bobby.targetElo,
+      archetype: bobby.archetype,
+      characterId: bobby.id,
+      preferredFamilies: bobby.openings,
+      preferredLines: bobby.preferredLines,
+      whiteFirstMove: bobby.whiteFirstMove,
+      openingBonus: bobby.openingBonus,
+    });
+    assert.equal(first?.san, "e4");
+
+    const najdorf = new Chess();
+    najdorf.move("e4");
+    const blackReply = bookMove({
+      fen: najdorf.fen(),
+      historyLength: 1,
+      elo: bobby.targetElo,
+      archetype: bobby.archetype,
+      characterId: bobby.id,
+      preferredFamilies: bobby.openings,
+      preferredLines: bobby.preferredLines,
+      whiteFirstMove: bobby.whiteFirstMove,
+      openingBonus: bobby.openingBonus,
+    });
+    assert.equal(blackReply?.san, "c5");
+
+    const kid = new Chess();
+    kid.move("d4");
+    const indianReply = bookMove({
+      fen: kid.fen(),
+      historyLength: 1,
+      elo: bobby.targetElo,
+      archetype: bobby.archetype,
+      characterId: bobby.id,
+      preferredFamilies: bobby.openings,
+      preferredLines: bobby.preferredLines,
+      openingBonus: bobby.openingBonus,
+    });
+    assert.equal(indianReply?.san, "Nf6");
   });
 
   it("keeps legal opening lines", () => {

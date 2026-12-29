@@ -69,6 +69,7 @@ export function personalityBonus(
   uci: string,
   archetypeId: ArchetypeId,
   elo: number,
+  characterId?: string,
 ): number {
   const style = archetypes[archetypeId];
   const game = new Chess(fen);
@@ -140,11 +141,73 @@ export function personalityBonus(
   if (archetypeId === "opening-specialist" && (played.piece === "n" || played.piece === "b")) bonus += 4;
   if (archetypeId === "universal" && (played.piece === "n" || played.piece === "b")) bonus += 2;
 
+  bonus += characterBonus({
+    characterId,
+    played,
+    game,
+    color,
+    to,
+    captured,
+    hung,
+    endgame,
+    before,
+  });
+
   return bonus * scale;
 }
 
-export function thinkDelayMs(archetypeId: ArchetypeId, elo: number, modeFactor: number) {
+function characterBonus(input: {
+  characterId?: string;
+  played: { piece: string; san: string };
+  game: Chess;
+  color: Color;
+  to: Square;
+  captured: number;
+  hung: boolean;
+  endgame: boolean;
+  before: number;
+}) {
+  if (!input.characterId) return 0;
+  let bonus = 0;
+  const pieceValue = VALUES[input.played.piece] ?? 0;
+
+  if (input.characterId === "bobby-the-legend") {
+    if (input.hung && pieceValue >= 3) bonus -= 24;
+    if (input.played.piece === "n" || input.played.piece === "b") bonus += 4;
+    if (["c4", "c5", "d4", "d5", "e4", "e5"].includes(input.to)) bonus += 3;
+    if (input.endgame && (input.played.piece === "k" || input.played.piece === "p")) bonus += 7;
+    if (input.before >= 1 && !input.hung && (input.played.san.includes("+") || input.captured > 0)) bonus += 5;
+  }
+
+  if (input.characterId === "legend") {
+    if (input.played.piece === "n" || input.played.piece === "b" || input.played.piece === "k") bonus += 4;
+    if (input.captured === 1) bonus += 5;
+    if (input.captured >= 3 && input.captured === pieceValue && Math.abs(input.before) <= 1) bonus -= 6;
+    if (input.endgame && (input.played.piece === "k" || input.played.piece === "p")) bonus += 8;
+    if (input.hung && pieceValue >= 3) bonus -= 12;
+  }
+
+  if (input.characterId === "vladimir") {
+    let hits = 0;
+    for (const row of input.game.board()) {
+      for (const cell of row) {
+        if (!cell || cell.color === input.color || (VALUES[cell.type] ?? 0) < 3) continue;
+        if (input.game.attackers(cell.square, input.color).length > 0) hits += 1;
+      }
+    }
+    bonus += hits * 5;
+    if (input.played.san.includes("+")) bonus += 6;
+    if (input.before < 0 && input.captured > 0) bonus += 5;
+    if (["a", "b", "g", "h"].includes(input.to[0] ?? "") && !input.hung) bonus += 3;
+  }
+
+  return bonus;
+}
+
+export function thinkDelayMs(archetypeId: ArchetypeId, elo: number, modeFactor: number, characterId?: string) {
   const style = archetypes[archetypeId];
+  const characterFactor =
+    characterId === "vladimir" ? 0.72 : characterId === "legend" ? 1.12 : characterId === "bobby-the-legend" ? 1.08 : 1;
   const base = 420 + (2200 - elo) * 0.12;
-  return Math.round(Math.max(280, Math.min(2400, base * style.thinkFactor * modeFactor)));
+  return Math.round(Math.max(280, Math.min(2400, base * style.thinkFactor * characterFactor * modeFactor)));
 }
