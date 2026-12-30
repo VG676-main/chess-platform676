@@ -285,9 +285,12 @@ export function ChessGame({
   }, [orientation]);
 
   const serverSansKey = serverSans?.join("\n") ?? "";
+  const appliedSansKey = useRef<string | null>(null);
 
   useEffect(() => {
     if (!serverSans) return;
+    if (appliedSansKey.current === serverSansKey) return;
+    appliedSansKey.current = serverSansKey;
     const previous = gameRef.current;
     const next = gameFromSans(startFenRef.current, serverSans);
     const previousCount = previous?.history().length ?? 0;

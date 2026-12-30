@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AnalyzeGameButton } from "@/components/analysis/AnalyzeGameButton";
 import { ChessGame } from "@/components/chess/ChessGame";
 import { Card } from "@/components/ui/Card";
@@ -94,6 +94,7 @@ export function BotRoom({ initial }: { initial: BotGameView }) {
 
   const userMs = game.playerColor === "w" ? game.whiteMs : game.blackMs;
   const botMs = game.playerColor === "w" ? game.blackMs : game.whiteMs;
+  const serverSans = useMemo(() => game.moves.map((move) => move.san), [game.moves]);
 
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
@@ -101,7 +102,7 @@ export function BotRoom({ initial }: { initial: BotGameView }) {
         key={game.id}
         persistKey={game.id}
         initialFen={game.startFen}
-        serverSans={game.moves.map((move) => move.san)}
+        serverSans={serverSans}
         playerColor={game.playerColor}
         allowMove={game.status === "active" && game.yourTurn && !busy}
         localControls={false}
