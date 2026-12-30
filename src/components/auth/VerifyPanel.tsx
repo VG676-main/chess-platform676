@@ -9,10 +9,12 @@ export function VerifyPanel({
   token,
   email,
   next = "",
+  pendingLink = null,
 }: {
   token: string;
   email: string | null;
   next?: string;
+  pendingLink?: string | null;
 }) {
   const [verifyState, verifyAction, verifyPending] = useActionState(
     async (_prev: typeof initialState, formData: FormData) => verifyEmailAction(formData),
@@ -28,10 +30,22 @@ export function VerifyPanel({
       <p className="eyebrow">Подтверждение</p>
       <h1 className="display mt-3 text-4xl">Проверьте почту</h1>
       <p className="muted mt-3 text-sm leading-6">
-        {email
-          ? `Мы отправили ссылку на ${email}. Откройте её, чтобы подтвердить аккаунт.`
-          : "Откройте ссылку из письма, чтобы подтвердить электронную почту."}
+        {pendingLink && email
+          ? `Подтвердите почту ${email}, чтобы открыть партии, ботов и профиль.`
+          : email
+            ? `Мы отправили ссылку на ${email}. Откройте её, чтобы подтвердить аккаунт.`
+            : "Откройте ссылку из письма, чтобы подтвердить электронную почту."}
       </p>
+
+      {pendingLink ? (
+        <p className="mt-6 text-sm leading-6">
+          Почтовый сервис ещё не подключён. Откройте ссылку для своего аккаунта:{" "}
+          <a href={pendingLink} className="font-bold text-[var(--pine-deep)]">
+            подтвердить почту
+          </a>
+          .
+        </p>
+      ) : null}
 
       {token ? (
         <form className="mt-6" action={verifyAction}>

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { withDatabase } from "@/server/db";
-import { absoluteUrl, sendMail } from "@/server/mail";
+import { absoluteUrl, sendMail, VERIFICATION_SUBJECT } from "@/server/mail";
 import { hashPassword, verifyPassword } from "@/server/password";
 import {
   createSession,
@@ -60,7 +60,7 @@ async function deliverVerification(accountId: string, email: string) {
   const link = await absoluteUrl(`/verify-email?token=${token}`);
   return sendMail({
     to: email,
-    subject: "Подтвердите почту на Larpchess",
+    subject: VERIFICATION_SUBJECT,
     body: `Чтобы подтвердить электронную почту, откройте ссылку:\n${link}\n\nСсылка действует 24 часа.`,
   });
 }
@@ -194,6 +194,15 @@ export async function registerAccount(input: {
       ok: true,
       message:
         "Аккаунт создан. Письмо сохранено в локальном почтовом ящике для проверки.",
+      redirectTo: verifyPath,
+    };
+  }
+
+  if (mail.stored) {
+    return {
+      ok: true,
+      message:
+        "Аккаунт создан. Почтовый сервис ещё не подключён, поэтому ссылка для подтверждения показана на следующей странице.",
       redirectTo: verifyPath,
     };
   }
@@ -334,8 +343,16 @@ export async function resendVerification(): Promise<ActionResult> {
   }
 
   const mail = await deliverVerification(session.id, session.email);
-  if (mail.delivered || mail.storedForDevelopment) {
+  if (mail.delivered) {
     return { ok: true, message: "Новое письмо для подтверждения отправлено." };
+  }
+  if (mail.stored) {
+    return {
+      ok: true,
+      message: mail.storedForDevelopment
+        ? "Новое письмо сохранено в локальном почтовом ящике."
+        : "Новая ссылка для подтверждения показана на этой странице.",
+    };
   }
   return {
     ok: false,

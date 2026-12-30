@@ -1,5 +1,6 @@
 import { achievementCatalog } from "@/lib/achievements";
 import { withDatabase } from "@/server/db";
+import { backfillAccountHistory } from "@/server/history";
 import { getSessionAccount } from "@/server/session";
 
 export type RecentResult = {
@@ -37,17 +38,6 @@ export type ProfileView = {
   ratingHistoryHidden: boolean;
 };
 
-function outcomeFor(
-  accountId: string,
-  whiteId: string,
-  result: string,
-): RecentResult["outcome"] {
-  if (result === "1/2-1/2") return "draw";
-  const wonAsWhite = whiteId === accountId && result === "1-0";
-  const wonAsBlack = whiteId !== accountId && result === "0-1";
-  return wonAsWhite || wonAsBlack ? "win" : "loss";
-}
-
 export async function getPlatformSnapshot(): Promise<{ accountCount: number }> {
   return withDatabase(async (prisma) => ({
     accountCount: await prisma.account.count(),
@@ -59,13 +49,20 @@ export async function getProfileByNickname(
 ): Promise<ProfileView | null> {
   const session = await getSessionAccount();
   const normalized = nickname.trim().toLowerCase();
+  const existing = await withDatabase((prisma) =>
+    prisma.account.findUnique({
+      where: { nicknameNormalized: normalized },
+      select: { id: true },
+    }),
+  );
+  if (!existing) return null;
+  await backfillAccountHistory(existing.id);
 
   return withDatabase(async (prisma) => {
     const account = await prisma.account.findUnique({
       where: { nicknameNormalized: normalized },
       include: {
-        whiteGames: { include: { black: true }, orderBy: { playedAt: "desc" } },
-        blackGames: { include: { white: true }, orderBy: { playedAt: "desc" } },
+        gameHistory: { orderBy: { finishedAt: "desc" } },
         ratingHistory: { orderBy: { recordedAt: "asc" } },
         achievements: true,
       },
@@ -103,20 +100,16 @@ export async function getProfileByNickname(
       };
     }
 
-    const games = [
-      ...account.whiteGames.map((game) => ({
+    const games = account.gameHistory.map((game) => {
+      const outcome: RecentResult["outcome"] =
+        game.outcome === "win" || game.outcome === "loss" || game.outcome === "draw" ? game.outcome : "draw";
+      return {
         id: game.id,
-        opponentNickname: game.black.nickname,
-        outcome: outcomeFor(account.id, game.whiteId, game.result),
-        playedAt: game.playedAt.toISOString(),
-      })),
-      ...account.blackGames.map((game) => ({
-        id: game.id,
-        opponentNickname: game.white.nickname,
-        outcome: outcomeFor(account.id, game.whiteId, game.result),
-        playedAt: game.playedAt.toISOString(),
-      })),
-    ].sort((a, b) => b.playedAt.localeCompare(a.playedAt));
+        opponentNickname: game.opponentName,
+        outcome,
+        playedAt: game.finishedAt.toISOString(),
+      };
+    });
 
     const wins = games.filter((game) => game.outcome === "win").length;
     const losses = games.filter((game) => game.outcome === "loss").length;
@@ -125,6 +118,7 @@ export async function getProfileByNickname(
     const hideStats = !isOwner && !account.showStats;
     const hideBio = !isOwner && !account.showBio;
     const hideHistory = !isOwner && !account.showRatingHistory;
+    const hideGameHistory = !isOwner && !account.showGameHistory;
 
     const earned = new Map(
       account.achievements.map((item) => [item.achievementId, item.earnedAt]),
@@ -146,7 +140,7 @@ export async function getProfileByNickname(
         : gamesPlayed === 0
           ? "—"
           : `${Math.round((wins / gamesPlayed) * 100)}%`,
-      recentResults: hideStats ? null : games.slice(0, 8),
+      recentResults: hideStats ? null : hideGameHistory ? [] : games.slice(0, 8),
       achievements: hideStats
         ? null
         : achievementCatalog

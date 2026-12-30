@@ -28,6 +28,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="ru"
       className={`${manrope.variable} ${literata.variable} h-full antialiased`}
     >
+      <head>
+        <meta property="og:title" content="Larpchess" />
+        <meta property="og:image" content="/og.jpg" />
+        <meta property="og:image:type" content="image/jpeg" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta name="twitter:card" content="summary_large_image" />
+      </head>
       <body className="flex min-h-full flex-col">
         <AppearanceProvider>
           <AppChrome>{children}</AppChrome>
