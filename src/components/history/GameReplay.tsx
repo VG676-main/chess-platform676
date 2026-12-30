@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import { Chess, type Square } from "chess.js";
 import { Card } from "@/components/ui/Card";
 import { pieceGlyph } from "@/lib/chess/rules";
@@ -106,6 +107,9 @@ export function GameReplay({ game }: { game: HistoryDetail }) {
           <button type="button" className="btn btn-primary mt-4" onClick={() => void copyPgn()}>
             {copied ? "PGN скопирован" : "Скопировать PGN"}
           </button>
+          <Link href={`/analysis?history=${game.id}`} className="btn btn-secondary mt-3">
+            Анализировать партию
+          </Link>
         </Card>
         <Card className="p-5">
           <h2 className="display text-2xl">Нотация</h2>

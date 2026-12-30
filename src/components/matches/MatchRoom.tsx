@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
+import { AnalyzeGameButton } from "@/components/analysis/AnalyzeGameButton";
 import { ChessGame } from "@/components/chess/ChessGame";
 import { Card } from "@/components/ui/Card";
 import { responseLimitLabel } from "@/lib/matches/deadline";
@@ -211,6 +212,12 @@ export function MatchRoom({
 
       {match.status === "finished" ? (
         <Card className="grid gap-2 p-5">
+          <AnalyzeGameButton
+            moves={sans}
+            whiteName={match.white?.nickname ?? "Белые"}
+            blackName={match.black?.nickname ?? "Чёрные"}
+            result={match.result ?? "1/2-1/2"}
+          />
           {match.rematchMatchId ? (
             <Link href={`/play/${match.rematchMatchId}`} className="btn btn-primary">
               Открыть реванш

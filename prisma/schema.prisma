@@ -312,6 +312,9 @@ model GameHistory {
   finalFen     String   @map("final_fen")
   movesJson    String   @map("moves_json")
   pgn          String
+  analysisJson String?  @map("analysis_json")
+  analysisLevel String? @map("analysis_level")
+  analysisUpdatedAt DateTime? @map("analysis_updated_at")
   account      Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
 
   @@unique([accountId, source, sourceId])

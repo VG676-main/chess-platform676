@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { AnalyzeGameButton } from "@/components/analysis/AnalyzeGameButton";
 import { ChessGame } from "@/components/chess/ChessGame";
 import { Card } from "@/components/ui/Card";
 import type { BotGameView } from "@/lib/bots/types";
@@ -116,9 +117,30 @@ export function BotRoom({ initial }: { initial: BotGameView }) {
           {game.greeting ? <p className="mt-3 text-sm leading-6">{game.greeting}</p> : null}
           {game.reaction ? <p className="mt-2 text-sm leading-6">{game.reaction}</p> : null}
           {game.status === "finished" ? (
-            <p className="mt-3 font-bold">
-              {game.outcomeForUser === "win" ? "Вы победили" : game.outcomeForUser === "loss" ? "Победил бот" : "Ничья"}
-            </p>
+            <>
+              <p className="mt-3 font-bold">
+                {game.outcomeForUser === "win" ? "Вы победили" : game.outcomeForUser === "loss" ? "Победил бот" : "Ничья"}
+              </p>
+              <div className="mt-3">
+                <AnalyzeGameButton
+                  startFen={game.startFen}
+                  moves={game.moves.map((move) => move.san)}
+                  whiteName={game.playerColor === "w" ? "Вы" : game.botName}
+                  blackName={game.playerColor === "b" ? "Вы" : game.botName}
+                  result={
+                    game.outcomeForUser === "draw"
+                      ? "1/2-1/2"
+                      : game.outcomeForUser === "win"
+                        ? game.playerColor === "w"
+                          ? "1-0"
+                          : "0-1"
+                        : game.playerColor === "w"
+                          ? "0-1"
+                          : "1-0"
+                  }
+                />
+              </div>
+            </>
           ) : (
             <p className="muted mt-3 text-sm">{game.yourTurn ? "Ваш ход" : "Бот думает"}</p>
           )}

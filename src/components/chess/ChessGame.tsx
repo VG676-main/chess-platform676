@@ -10,7 +10,9 @@ import {
 } from "react";
 import dynamic from "next/dynamic";
 import type { Color, Move, PieceSymbol, Square } from "chess.js";
+import { useRouter } from "next/navigation";
 import { useAppearance } from "@/components/customize/AppearanceProvider";
+import { buildPgn } from "@/lib/chess/pgn";
 import { PieceMark } from "@/components/customize/PieceMark";
 import { BoardEffects } from "@/components/chess/BoardEffects";
 import { Card } from "@/components/ui/Card";
@@ -230,6 +232,7 @@ export function ChessGame({
   );
   const mode = useSyncExternalStore(subscribeBoardMode, readBoardMode, serverBoardMode);
   const appearance = useAppearance();
+  const router = useRouter();
   const texturesReady = useSyncExternalStore(
     () => () => {},
     () => true,
@@ -779,6 +782,26 @@ export function ChessGame({
         ) : null}
         {message ? (
           <p className="mt-2 text-sm text-[var(--clay)]">{message}</p>
+        ) : null}
+        {finished && localControls ? (
+          <button
+            type="button"
+            className="btn btn-primary mt-3"
+            onClick={() => {
+              const pgn = buildPgn({
+                whiteName: "Белые",
+                blackName: "Чёрные",
+                result: view.outcome.kind === "checkmate" ? (view.outcome.winner === "w" ? "1-0" : "0-1") : "1/2-1/2",
+                startedAt: new Date(),
+                startFen: startFenRef.current,
+                moves: view.history.map((move) => move.san),
+              });
+              sessionStorage.setItem("larpchess_analysis_pgn", pgn);
+              router.push("/analysis");
+            }}
+          >
+            Анализировать партию
+          </button>
         ) : null}
         <p className="muted mt-3 break-all text-xs leading-5">
           Позиция: {view.fen}
