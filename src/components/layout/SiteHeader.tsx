@@ -11,7 +11,7 @@ export function SiteHeader({
 }) {
   return (
     <header className="sticky top-0 z-30 border-b border-[var(--line)] bg-[color-mix(in_srgb,var(--ivory)_82%,white)] backdrop-blur-xl">
-      <div className="page-shell flex h-[var(--header-h)] items-center justify-between gap-4">
+      <div className="page-shell flex h-[var(--header-h)] min-w-0 items-center justify-between gap-4">
         <Link href="/" className="flex items-center gap-3">
           <span className="grid h-10 w-10 place-items-center rounded-2xl bg-[var(--pine)] text-lg text-[#f7fbf8]">
             ♔
@@ -19,12 +19,12 @@ export function SiteHeader({
           <span className="display text-[1.45rem]">Larpchess</span>
         </Link>
 
-        <nav className="hidden items-center gap-1 md:flex" aria-label="Основная навигация">
+        <nav className="hidden min-w-0 items-center gap-1 overflow-x-auto md:flex" aria-label="Основная навигация">
           {primaryNav.map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              className="rounded-full px-3.5 py-2 text-sm font-bold text-[var(--ink-soft)] transition-colors hover:bg-black/5 hover:text-[var(--ink)]"
+              className="shrink-0 rounded-full px-3.5 py-2 text-sm font-bold text-[var(--ink-soft)] transition-colors hover:bg-black/5 hover:text-[var(--ink)]"
             >
               {item.label}
             </Link>

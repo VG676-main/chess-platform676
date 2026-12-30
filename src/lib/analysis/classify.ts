@@ -1,5 +1,6 @@
 import { Chess, type PieceSymbol } from "chess.js";
 import { isBookMove } from "@/lib/analysis/book";
+import { explainMove, type ErrorReasonId, type MoveInsight } from "@/lib/analysis/explain";
 import { moveAccuracy, scoreFromSideToMove, winPercent, type EngineScore } from "@/lib/analysis/score";
 
 export type MoveClass =
@@ -39,6 +40,8 @@ export type ClassifiedMove = {
   accuracy: number;
   explanation: string;
   phase: "opening" | "middlegame" | "endgame";
+  reasons: ErrorReasonId[];
+  insight: MoveInsight;
 };
 
 const VALUES: Record<PieceSymbol, number> = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
@@ -204,6 +207,21 @@ export function classifyMove(input: {
     parts.push("Оценка предварительная: движок не дошёл до запрошенной глубины.");
   }
 
+  const insight = explainMove({
+    fenBefore: input.before.fen,
+    san: played.san,
+    bestSan,
+    bestLine,
+    replySan: reply ?? null,
+    replyLine: input.after.lines[0]?.san ?? [],
+    classification,
+    winDrop,
+    beforeScore: beforeMover,
+    afterMoverScore: afterMover,
+    phase: phaseOf(input.before.fen, input.ply),
+  });
+  if (insight.reasons.length > 0) parts.push(insight.why);
+
   return {
     ply: input.ply,
     san: played.san,
@@ -220,6 +238,8 @@ export function classifyMove(input: {
     accuracy: moveAccuracy(winDrop),
     explanation: parts.join(" "),
     phase: phaseOf(input.before.fen, input.ply),
+    reasons: insight.reasons,
+    insight,
   };
 }
 
@@ -244,6 +264,7 @@ export type GameReport = {
   combination: ClassifiedMove | null;
   tactic: ClassifiedMove | null;
   summary: string;
+  evaluations?: PositionEval[];
 };
 
 function playerReport(moves: ClassifiedMove[]): PlayerReport {
