@@ -1,1 +1,1 @@
-# chess-platform676
+# chess-platform
