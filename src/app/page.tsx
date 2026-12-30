@@ -14,8 +14,8 @@ export default function HomePage() {
             Тихая сила точной игры.
           </h1>
           <p className="muted mt-5 max-w-lg text-base leading-7 sm:text-lg">
-            Создайте аккаунт, подтвердите почту и откройте собственный профиль.
-            Партии появятся на следующем этапе.
+            Играйте партии, разбирайте их Stockfish, решайте задачи и тренируйте дебюты.
+            Тренер Null собирает статистику только из ваших сохранённых результатов.
           </p>
           <div className="mt-7 flex flex-col gap-3 sm:flex-row">
             <ButtonLink href="/play">Открыть доску</ButtonLink>
@@ -48,7 +48,7 @@ export default function HomePage() {
           <p className="eyebrow">Доска</p>
           <h2 className="display mt-3 text-2xl">Игровая страница</h2>
           <p className="muted mt-3 text-sm leading-6">
-            Доска остаётся визуальной основой. Ходы и рейтинг партий подключим позже.
+            Можно играть, разбирать партии, решать задачи и открыть личный план обучения.
           </p>
         </Card>
       </section>

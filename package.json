@@ -7,7 +7,7 @@
     "build": "prisma generate && next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsx --test src/lib/chess/rules.test.ts src/lib/chess/board-view.test.ts src/lib/customize/appearance.test.ts src/lib/analysis/classify.test.ts src/lib/analysis/explain.test.ts src/lib/matches/deadline.test.ts src/server/matches.test.ts src/lib/bots/bots.test.ts src/server/bots/choose.test.ts src/server/analysis/run.test.ts src/lib/history/history.test.ts src/server/history.test.ts src/lib/puzzles/puzzles.test.ts",
+    "test": "tsx --test src/lib/chess/rules.test.ts src/lib/chess/board-view.test.ts src/lib/customize/appearance.test.ts src/lib/analysis/classify.test.ts src/lib/analysis/explain.test.ts src/lib/matches/deadline.test.ts src/server/matches.test.ts src/lib/bots/bots.test.ts src/server/bots/choose.test.ts src/server/analysis/run.test.ts src/lib/history/history.test.ts src/server/history.test.ts src/lib/puzzles/puzzles.test.ts src/lib/openings/openings.test.ts src/lib/coach/coach.test.ts",
     "postinstall": "prisma generate",
     "db:setup": "tsx prisma/seed.ts"
   },

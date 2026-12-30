@@ -7,6 +7,7 @@ import { sideToMove, speedLimitMs } from "@/lib/puzzles/types";
 import { analyzeFen, disposeAnalysisEngine } from "@/server/analysis/run";
 import { getSessionAccount } from "@/server/session";
 import { savePuzzleResult } from "@/server/puzzles/progress";
+import { refreshPuzzleAchievements } from "@/server/learning/store";
 
 type Body = {
   puzzleId?: unknown;
@@ -34,6 +35,7 @@ async function finish(accountId: string | null, puzzleId: string, solved: boolea
     daily,
     day: moscowDay(),
   });
+  if (solved) await refreshPuzzleAchievements(accountId);
 }
 
 export async function POST(request: Request) {

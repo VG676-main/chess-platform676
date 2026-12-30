@@ -39,4 +39,34 @@ export const achievementCatalog = [
     title: "Турнир Master",
     description: "Пройдите турнир Master против ботов.",
   },
+  {
+    id: "first-puzzle",
+    title: "Первая задача",
+    description: "Решите первую шахматную задачу.",
+  },
+  {
+    id: "ten-puzzles",
+    title: "Десять задач",
+    description: "Решите 10 шахматных задач.",
+  },
+  {
+    id: "daily-streak-3",
+    title: "Три дня задач",
+    description: "Решите ежедневные задачи три дня подряд.",
+  },
+  {
+    id: "opening-book",
+    title: "Личная книга",
+    description: "Сохраните дебют в личную книгу.",
+  },
+  {
+    id: "first-training",
+    title: "Первая тренировка",
+    description: "Пройдите упражнение по стратегии, эндшпилю или расчёту.",
+  },
+  {
+    id: "first-analysis",
+    title: "Первый разбор",
+    description: "Сохраните разбор своей партии.",
+  },
 ] as const;

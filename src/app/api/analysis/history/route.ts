@@ -3,6 +3,7 @@ import { getHistoryGame } from "@/server/history";
 import { withDatabase } from "@/server/db";
 import { ensureDatabase } from "@/server/migrate";
 import { getSessionAccount } from "@/server/session";
+import { awardAchievement } from "@/server/learning/store";
 
 export async function GET(request: Request) {
   const id = new URL(request.url).searchParams.get("id");
@@ -59,5 +60,6 @@ export async function PUT(request: Request) {
       },
     }),
   );
+  await awardAchievement(session.id, "first-analysis");
   return NextResponse.json({ ok: true });
 }

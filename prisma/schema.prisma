@@ -51,6 +51,8 @@ model Account {
   gameHistory        GameHistory[]
   puzzleProgress     PuzzleProgress[]
   puzzleDaily        PuzzleDaily[]
+  openingBook        OpeningBook[]
+  trainingProgress   TrainingProgress[]
 
   @@map("accounts")
 }
@@ -355,6 +357,31 @@ model PuzzleDaily {
 
   @@id([accountId, day])
   @@map("puzzle_daily")
+}
+
+model OpeningBook {
+  accountId String   @map("account_id")
+  lineId    String   @map("line_id")
+  note      String   @default("")
+  favorite  Boolean  @default(true)
+  updatedAt DateTime @default(now()) @map("updated_at")
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@id([accountId, lineId])
+  @@map("opening_book")
+}
+
+model TrainingProgress {
+  accountId String   @map("account_id")
+  kind      String
+  itemId    String   @map("item_id")
+  solved    Boolean  @default(false)
+  attempts  Int      @default(0)
+  updatedAt DateTime @default(now()) @map("updated_at")
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@id([accountId, kind, itemId])
+  @@map("training_progress")
 }
 
 model EmailOutbox {
