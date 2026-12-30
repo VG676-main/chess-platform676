@@ -1,5 +1,6 @@
 import {
   BoxGeometry,
+  ConeGeometry,
   CylinderGeometry,
   ExtrudeGeometry,
   Group,
@@ -12,6 +13,7 @@ import {
   type Material,
 } from "three";
 import type { PieceSymbol } from "chess.js";
+import type { PieceSilhouette } from "@/lib/customize/catalog";
 
 function lathe(points: Array<[number, number]>, segments: number) {
   return new LatheGeometry(
@@ -126,21 +128,97 @@ function kingGeometry(segments: number) {
   );
 }
 
-function knightGeometry() {
+function knightGeometry(silhouette: PieceSilhouette) {
   const shape = new Shape();
-  shape.moveTo(-0.2, 0.0);
-  shape.lineTo(0.22, 0.0);
-  shape.lineTo(0.24, 0.08);
-  shape.quadraticCurveTo(0.16, 0.14, 0.12, 0.24);
-  shape.quadraticCurveTo(0.3, 0.34, 0.34, 0.46);
-  shape.quadraticCurveTo(0.36, 0.56, 0.22, 0.58);
-  shape.quadraticCurveTo(0.1, 0.6, 0.06, 0.52);
-  shape.lineTo(0.0, 0.7);
-  shape.quadraticCurveTo(-0.08, 0.8, -0.16, 0.7);
-  shape.quadraticCurveTo(-0.12, 0.62, -0.2, 0.58);
-  shape.quadraticCurveTo(-0.32, 0.5, -0.22, 0.38);
-  shape.quadraticCurveTo(-0.3, 0.24, -0.18, 0.12);
-  shape.closePath();
+  if (silhouette === "dragon") {
+    shape.moveTo(-0.18, 0.0);
+    shape.lineTo(0.24, 0.0);
+    shape.lineTo(0.2, 0.1);
+    shape.quadraticCurveTo(0.34, 0.22, 0.42, 0.4);
+    shape.lineTo(0.28, 0.46);
+    shape.lineTo(0.34, 0.62);
+    shape.lineTo(0.16, 0.54);
+    shape.lineTo(0.08, 0.78);
+    shape.lineTo(-0.02, 0.58);
+    shape.quadraticCurveTo(-0.28, 0.5, -0.16, 0.28);
+    shape.quadraticCurveTo(-0.3, 0.14, -0.18, 0.0);
+    shape.closePath();
+  } else if (silhouette === "samurai") {
+    shape.moveTo(-0.16, 0.0);
+    shape.lineTo(0.2, 0.0);
+    shape.lineTo(0.18, 0.12);
+    shape.quadraticCurveTo(0.3, 0.28, 0.26, 0.48);
+    shape.lineTo(0.12, 0.44);
+    shape.lineTo(0.16, 0.7);
+    shape.lineTo(0.02, 0.62);
+    shape.lineTo(-0.08, 0.78);
+    shape.lineTo(-0.12, 0.56);
+    shape.quadraticCurveTo(-0.3, 0.42, -0.16, 0.16);
+    shape.closePath();
+  } else if (silhouette === "cyber") {
+    shape.moveTo(-0.18, 0.0);
+    shape.lineTo(0.2, 0.0);
+    shape.lineTo(0.22, 0.16);
+    shape.lineTo(0.08, 0.22);
+    shape.lineTo(0.28, 0.4);
+    shape.lineTo(0.16, 0.52);
+    shape.lineTo(0.2, 0.7);
+    shape.lineTo(-0.02, 0.58);
+    shape.lineTo(-0.18, 0.66);
+    shape.lineTo(-0.12, 0.4);
+    shape.lineTo(-0.24, 0.28);
+    shape.lineTo(-0.14, 0.12);
+    shape.closePath();
+  } else if (silhouette === "origami") {
+    shape.moveTo(-0.16, 0.0);
+    shape.lineTo(0.18, 0.0);
+    shape.lineTo(0.22, 0.22);
+    shape.lineTo(0.08, 0.3);
+    shape.lineTo(0.26, 0.52);
+    shape.lineTo(0.04, 0.46);
+    shape.lineTo(0.1, 0.74);
+    shape.lineTo(-0.12, 0.58);
+    shape.lineTo(-0.22, 0.34);
+    shape.lineTo(-0.1, 0.16);
+    shape.closePath();
+  } else if (silhouette === "minimal" || silhouette === "crystal") {
+    shape.moveTo(-0.14, 0.0);
+    shape.lineTo(0.16, 0.0);
+    shape.lineTo(0.18, 0.18);
+    shape.lineTo(0.3, 0.42);
+    shape.lineTo(0.12, 0.5);
+    shape.lineTo(0.08, 0.68);
+    shape.lineTo(-0.08, 0.62);
+    shape.lineTo(-0.18, 0.4);
+    shape.lineTo(-0.12, 0.18);
+    shape.closePath();
+  } else if (silhouette === "imperial" || silhouette === "marble") {
+    shape.moveTo(-0.22, 0.0);
+    shape.lineTo(0.24, 0.0);
+    shape.lineTo(0.26, 0.1);
+    shape.quadraticCurveTo(0.1, 0.2, 0.16, 0.34);
+    shape.quadraticCurveTo(0.36, 0.42, 0.32, 0.58);
+    shape.quadraticCurveTo(0.16, 0.7, 0.02, 0.58);
+    shape.lineTo(-0.04, 0.8);
+    shape.quadraticCurveTo(-0.2, 0.84, -0.18, 0.64);
+    shape.quadraticCurveTo(-0.36, 0.5, -0.2, 0.32);
+    shape.quadraticCurveTo(-0.32, 0.16, -0.2, 0.04);
+    shape.closePath();
+  } else {
+    shape.moveTo(-0.2, 0.0);
+    shape.lineTo(0.22, 0.0);
+    shape.lineTo(0.24, 0.08);
+    shape.quadraticCurveTo(0.16, 0.14, 0.12, 0.24);
+    shape.quadraticCurveTo(0.3, 0.34, 0.34, 0.46);
+    shape.quadraticCurveTo(0.36, 0.56, 0.22, 0.58);
+    shape.quadraticCurveTo(0.1, 0.6, 0.06, 0.52);
+    shape.lineTo(0.0, 0.7);
+    shape.quadraticCurveTo(-0.08, 0.8, -0.16, 0.7);
+    shape.quadraticCurveTo(-0.12, 0.62, -0.2, 0.58);
+    shape.quadraticCurveTo(-0.32, 0.5, -0.22, 0.38);
+    shape.quadraticCurveTo(-0.3, 0.24, -0.18, 0.12);
+    shape.closePath();
+  }
   const geometry = new ExtrudeGeometry(shape, {
     depth: 0.2,
     bevelEnabled: true,
@@ -164,18 +242,71 @@ export type PieceKit = {
   merlon: BufferGeometry;
   slit: BufferGeometry;
   eye: BufferGeometry;
+  silhouette: PieceSilhouette;
   dispose: () => void;
 };
 
-export function createPieceKit(segments: number): PieceKit {
-  const geometries: Record<PieceSymbol, BufferGeometry> = {
-    p: pawnGeometry(segments),
-    r: rookGeometry(segments),
-    b: bishopGeometry(segments),
-    q: queenGeometry(segments),
-    k: kingGeometry(segments),
-    n: knightGeometry(),
-  };
+function styledSegments(segments: number, silhouette: PieceSilhouette) {
+  if (silhouette === "crystal" || silhouette === "origami") return Math.max(6, Math.round(segments / 3));
+  if (silhouette === "cyber") return 6;
+  if (silhouette === "minimal") return Math.max(10, Math.round(segments / 2));
+  return segments;
+}
+
+function facetedBody(type: PieceSymbol, silhouette: PieceSilhouette) {
+  const sides = silhouette === "origami" ? 4 : silhouette === "cyber" ? 6 : silhouette === "crystal" ? 5 : 12;
+  if (type === "p") {
+    const body = new ConeGeometry(silhouette === "minimal" ? 0.16 : 0.2, silhouette === "minimal" ? 0.4 : 0.5, sides);
+    body.translate(0, silhouette === "minimal" ? 0.2 : 0.25, 0);
+    return body;
+  }
+  if (type === "r") {
+    const body = new CylinderGeometry(0.2, 0.24, 0.62, sides);
+    body.translate(0, 0.31, 0);
+    return body;
+  }
+  if (type === "b") {
+    const body = new ConeGeometry(0.2, 0.78, sides);
+    body.translate(0, 0.39, 0);
+    return body;
+  }
+  if (type === "q") {
+    const body = new CylinderGeometry(0.1, 0.24, 0.72, sides);
+    body.translate(0, 0.36, 0);
+    return body;
+  }
+  const body = new CylinderGeometry(0.12, 0.25, 0.8, sides);
+  body.translate(0, 0.4, 0);
+  return body;
+}
+
+function usesFacetedBody(silhouette: PieceSilhouette) {
+  return silhouette === "crystal" || silhouette === "origami" || silhouette === "cyber" || silhouette === "minimal";
+}
+
+export function createPieceKit(segments: number, silhouette: PieceSilhouette = "staunton"): PieceKit {
+  const detail = styledSegments(segments, silhouette);
+  const tall = silhouette === "tournament" ? 1.14 : silhouette === "marble" ? 0.94 : silhouette === "samurai" ? 0.96 : 1;
+  const wide =
+    silhouette === "imperial" || silhouette === "marble" ? 1.12 : silhouette === "dragon" ? 0.9 : silhouette === "samurai" ? 1.04 : 1;
+  const geometries: Record<PieceSymbol, BufferGeometry> = usesFacetedBody(silhouette)
+    ? {
+        p: facetedBody("p", silhouette),
+        r: facetedBody("r", silhouette),
+        b: facetedBody("b", silhouette),
+        q: facetedBody("q", silhouette),
+        k: facetedBody("k", silhouette),
+        n: knightGeometry(silhouette),
+      }
+    : {
+        p: pawnGeometry(detail),
+        r: rookGeometry(detail),
+        b: bishopGeometry(detail),
+        q: queenGeometry(detail),
+        k: kingGeometry(detail),
+        n: knightGeometry(silhouette),
+      };
+  for (const geometry of Object.values(geometries)) geometry.scale(wide, tall, wide);
   const extras = {
     base: new CylinderGeometry(0.33, 0.35, 0.055, segments),
     pawnHead: new SphereGeometry(0.115, segments, Math.max(10, Math.round(segments / 2))),
@@ -188,6 +319,7 @@ export function createPieceKit(segments: number): PieceKit {
   };
   return {
     geometries,
+    silhouette,
     ...extras,
     dispose() {
       for (const geometry of Object.values(geometries)) geometry.dispose();
@@ -215,26 +347,28 @@ export function createPieceMesh(
   addMesh(group, kit.base, material, 0.028);
   const body = addMesh(group, kit.geometries[type], material, 0.05);
 
-  if (type === "p") {
+  const classic = !usesFacetedBody(kit.silhouette);
+
+  if (type === "p" && classic) {
     addMesh(group, kit.pawnHead, material, 0.54);
   }
 
   if (type === "r") {
     for (let index = 0; index < 4; index += 1) {
-      const merlon = addMesh(group, kit.merlon, material, 0.68);
+      const merlon = addMesh(group, kit.merlon, material, classic ? 0.68 : 0.7);
       const angle = (index / 4) * Math.PI * 2 + Math.PI / 4;
-      merlon.position.set(Math.cos(angle) * 0.2, 0.68, Math.sin(angle) * 0.2);
+      merlon.position.set(Math.cos(angle) * 0.16, classic ? 0.68 : 0.7, Math.sin(angle) * 0.16);
       merlon.rotation.y = -angle;
     }
   }
 
-  if (type === "b") {
+  if (type === "b" && classic) {
     const slit = addMesh(group, kit.slit, material, 0.66);
     slit.rotation.y = Math.PI / 5;
     addMesh(group, kit.pearl, material, 0.84);
   }
 
-  if (type === "q") {
+  if (type === "q" && classic) {
     for (let index = 0; index < 8; index += 1) {
       const pearl = addMesh(group, kit.pearl, material, 0.82);
       const angle = (index / 8) * Math.PI * 2;
@@ -243,10 +377,23 @@ export function createPieceMesh(
     addMesh(group, kit.pearl, material, 0.88);
   }
 
-  if (type === "k") {
+  if (type === "k" && classic) {
     addMesh(group, kit.crossStem, material, 0.92);
     const arm = addMesh(group, kit.crossArm, material, 0.96);
     arm.rotation.z = Math.PI / 2;
+  }
+
+  if (type === "k" && !classic) {
+    addMesh(group, kit.crossStem, material, kit.silhouette === "cyber" ? 0.98 : 0.9);
+    if (kit.silhouette !== "cyber") {
+      const arm = addMesh(group, kit.crossArm, material, 0.94);
+      arm.rotation.z = Math.PI / 2;
+    }
+  }
+
+  if (type === "q" && !classic) {
+    const crown = addMesh(group, kit.pearl, material, 0.82);
+    crown.scale.setScalar(kit.silhouette === "minimal" ? 1.8 : 2.4);
   }
 
   if (type === "n") {
@@ -254,6 +401,33 @@ export function createPieceMesh(
     eye.position.set(0.08, 0.5, 0.12);
     group.rotation.y = color === "w" ? Math.PI : 0;
     body.castShadow = true;
+  }
+
+  if (kit.silhouette === "samurai" && type !== "n") {
+    const collar = addMesh(group, kit.base, material, type === "p" ? 0.36 : 0.48);
+    collar.scale.set(0.86, 0.7, 0.86);
+  }
+
+  if (kit.silhouette === "dragon" && (type === "k" || type === "q")) {
+    const horn = addMesh(group, kit.crossStem, material, type === "k" ? 0.98 : 0.9);
+    horn.rotation.z = 0.55;
+    horn.position.x = 0.08;
+    const hornBack = addMesh(group, kit.crossStem, material, type === "k" ? 0.98 : 0.9);
+    hornBack.rotation.z = -0.55;
+    hornBack.position.x = -0.08;
+  }
+
+  if (type === "k" && kit.silhouette === "cyber") {
+    addMesh(group, kit.crossStem, material, 1.02);
+  }
+
+  if (type === "q" && kit.silhouette === "imperial") {
+    addMesh(group, kit.crossArm, material, 0.92);
+  }
+
+  if (kit.silhouette === "crystal" && type !== "n" && type !== "p") {
+    const facet = addMesh(group, kit.pearl, material, type === "k" ? 1.02 : 0.9);
+    facet.scale.setScalar(1.4);
   }
 
   group.scale.setScalar(0.9);

@@ -25,6 +25,8 @@ model Account {
   showBio            Boolean   @default(true) @map("show_bio")
   showRatingHistory  Boolean   @default(true) @map("show_rating_history")
   showGameHistory    Boolean   @default(true) @map("show_game_history")
+  appearanceJson     String?   @map("appearance_json")
+  appearanceUpdatedAt DateTime? @map("appearance_updated_at")
   createdAt          DateTime  @default(now()) @map("created_at")
   updatedAt          DateTime  @updatedAt @map("updated_at")
   sessions           Session[]

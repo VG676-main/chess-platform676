@@ -2,6 +2,7 @@ export const primaryNav = [
   { href: "/", label: "Главная" },
   { href: "/play", label: "Играть" },
   { href: "/bots", label: "Боты" },
+  { href: "/customize", label: "Оформление" },
   { href: "/profile", label: "Профиль" },
 ] as const;
 

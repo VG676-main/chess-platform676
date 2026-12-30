@@ -36,6 +36,10 @@ import {
   type BoardOrientation,
 } from "@/lib/chess/board-view";
 import { createPieceKit, createPieceMesh } from "@/components/chess/piece-models";
+import { useAppearance } from "@/components/customize/AppearanceProvider";
+import { boardById, pieceSetById } from "@/lib/customize/catalog";
+import { boardTextureUrl } from "@/lib/customize/textures";
+import { TextureLoader } from "three";
 
 export type BoardPiece = {
   id: string;
@@ -109,6 +113,7 @@ export function Board3D({
   onSquare,
   onDrop,
 }: Board3DProps) {
+  const appearance = useAppearance();
   const hostRef = useRef<HTMLDivElement>(null);
   const propsRef = useRef({
     pieces,
@@ -121,6 +126,7 @@ export function Board3D({
     canPick,
     onSquare,
     onDrop,
+    appearance,
   });
   useEffect(() => {
     propsRef.current = {
@@ -134,6 +140,7 @@ export function Board3D({
       canPick,
       onSquare,
       onDrop,
+      appearance,
     };
   });
 
@@ -198,6 +205,9 @@ export function Board3D({
     const hybridLight = new MeshStandardMaterial({ color: "#efe6d4", roughness: 0.58, metalness: 0.02 });
     const hybridDark = new MeshStandardMaterial({ color: "#4f7a64", roughness: 0.54, metalness: 0.03 });
     const frameMaterial = new MeshStandardMaterial({ color: "#4a301f", roughness: 0.42, metalness: 0.1 });
+    const textureLoader = new TextureLoader();
+    const textureCache = new Map<string, ReturnType<TextureLoader["load"]>>();
+    let activeSilhouette = pieceSetById(propsRef.current.appearance.pieceSetId).silhouette;
     const squareGeometry = new BoxGeometry(1, 0.16, 1);
     const frameGeometry = new BoxGeometry(9.2, 0.3, 9.2);
     const boardFrame = new Mesh(frameGeometry, frameMaterial);
@@ -273,7 +283,7 @@ export function Board3D({
       clearcoat: 0.45,
       clearcoatRoughness: 0.28,
     });
-    const kit = createPieceKit(mobile ? 16 : 24);
+    let kit = createPieceKit(mobile ? 16 : 24, activeSilhouette);
     const pieceRoot = new Group();
     board.add(pieceRoot);
     const live = new Map<string, AnimPiece>();
@@ -297,13 +307,43 @@ export function Board3D({
     }
 
     function applySquareTheme() {
-      const hybrid = propsRef.current.mode === "hybrid";
+      const current = propsRef.current.appearance;
+      const board = boardById(current.boardId);
+      const pieces = pieceSetById(current.pieceSetId);
+      frameMaterial.color.set(board.frame);
+      whiteMaterial.color.set(current.colors.whitePiece);
+      blackMaterial.color.set(current.colors.blackPiece);
+      whiteMaterial.roughness = pieces.roughness;
+      blackMaterial.roughness = pieces.roughness;
+      whiteMaterial.metalness = pieces.metalness;
+      blackMaterial.metalness = pieces.metalness;
+      lastMaterial.color.set(current.colors.lastMove);
+      selectMaterial.color.set(current.colors.highlight);
+      checkMaterial.color.set(current.colors.check);
       for (const [square, mesh] of squares) {
         const file = square.charCodeAt(0) - 97;
         const rank = Number(square[1]);
         const dark = (file + rank) % 2 === 0;
-        mesh.material = hybrid ? (dark ? hybridDark : hybridLight) : dark ? darkSquare : lightSquare;
+        const hybrid = propsRef.current.mode === "hybrid";
+        const material = hybrid ? (dark ? hybridDark : hybridLight) : dark ? darkSquare : lightSquare;
+        const color = dark ? current.colors.dark : current.colors.light;
+        material.color.set(color);
+        material.roughness = board.roughness;
+        material.metalness = board.metalness;
+        const url = boardTextureUrl(board.pattern, color, file * 8 + rank, mobile ? 96 : 160);
+        if (url) {
+          let texture = textureCache.get(url);
+          if (!texture) {
+            texture = textureLoader.load(url, () => invalidate());
+            texture.colorSpace = SRGBColorSpace;
+            textureCache.set(url, texture);
+          }
+          material.map = texture;
+        }
+        mesh.material = material;
       }
+      hybridLight.color.set(current.colors.light);
+      hybridDark.color.set(current.colors.dark);
     }
 
     function placeCamera() {
@@ -630,6 +670,14 @@ export function Board3D({
 
     apiRef.current = {
       sync() {
+        const nextSilhouette = pieceSetById(propsRef.current.appearance.pieceSetId).silhouette;
+        if (nextSilhouette !== activeSilhouette) {
+          activeSilhouette = nextSilhouette;
+          for (const piece of live.values()) pieceRoot.remove(piece.group);
+          live.clear();
+          kit.dispose();
+          kit = createPieceKit(mobile ? 16 : 24, activeSilhouette);
+        }
         applySquareTheme();
         syncLabels();
         syncPieces();
@@ -680,6 +728,7 @@ export function Board3D({
       renderer.domElement.removeEventListener("touchmove", onTouchMove);
       renderer.domElement.removeEventListener("touchend", onTouchEnd);
       clearGroup(labels);
+      for (const texture of textureCache.values()) texture.dispose();
       kit.dispose();
       squareGeometry.dispose();
       frameGeometry.dispose();
@@ -706,7 +755,7 @@ export function Board3D({
 
   useEffect(() => {
     apiRef.current?.sync();
-  }, [pieces, selected, targets, lastMove, checkSquare, mode, orientation]);
+  }, [pieces, selected, targets, lastMove, checkSquare, mode, orientation, appearance, appearance.pieceSetId]);
 
   useEffect(() => {
     apiRef.current?.setCamera({ reset: true });

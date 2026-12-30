@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Literata, Manrope } from "next/font/google";
+import { AppearanceProvider } from "@/components/customize/AppearanceProvider";
 import { AppChrome } from "@/components/layout/AppChrome";
 import "./globals.css";
 
@@ -28,7 +29,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${manrope.variable} ${literata.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
-        <AppChrome>{children}</AppChrome>
+        <AppearanceProvider>
+          <AppChrome>{children}</AppChrome>
+        </AppearanceProvider>
       </body>
     </html>
   );

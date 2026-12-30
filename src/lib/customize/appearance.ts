@@ -1,0 +1,202 @@
+import {
+  backgroundById,
+  boardById,
+  paletteById,
+  pieceSetById,
+  themeById,
+  type PaletteDef,
+} from "@/lib/customize/catalog";
+
+export const APPEARANCE_KEY = "larpchess_appearance_v1";
+export const PRESETS_KEY = "larpchess_appearance_presets_v1";
+
+export type AppearanceColors = {
+  light: string;
+  dark: string;
+  whitePiece: string;
+  blackPiece: string;
+  highlight: string;
+  lastMove: string;
+  check: string;
+  background: string;
+  accent: string;
+};
+
+export type Appearance = {
+  version: 1;
+  themeId: string | null;
+  boardId: string;
+  pieceSetId: string;
+  backgroundId: string;
+  paletteId: string | null;
+  colors: AppearanceColors;
+  customBackground: string | null;
+  updatedAt: string;
+};
+
+export type AppearancePreset = {
+  id: string;
+  name: string;
+  appearance: Appearance;
+};
+
+const listeners = new Set<() => void>();
+
+export function defaultAppearance(): Appearance {
+  const board = boardById("classic-oak");
+  const pieces = pieceSetById("staunton");
+  return {
+    version: 1,
+    themeId: null,
+    boardId: board.id,
+    pieceSetId: pieces.id,
+    backgroundId: "minimal-studio",
+    paletteId: null,
+    colors: {
+      light: board.light,
+      dark: board.dark,
+      whitePiece: pieces.white,
+      blackPiece: pieces.black,
+      highlight: "#1f6a52",
+      lastMove: "#d6b04a",
+      check: "#9a4b32",
+      background: "#f4f0e6",
+      accent: "#1f6a52",
+    },
+    customBackground: null,
+    updatedAt: new Date(0).toISOString(),
+  };
+}
+
+function isHex(value: unknown): value is string {
+  return typeof value === "string" && /^#[0-9a-fA-F]{6}$/.test(value);
+}
+
+export function parseAppearance(value: unknown): Appearance {
+  const fallback = defaultAppearance();
+  if (!value || typeof value !== "object") return fallback;
+  const raw = value as Partial<Appearance>;
+  const board = boardById(typeof raw.boardId === "string" ? raw.boardId : fallback.boardId);
+  const pieces = pieceSetById(typeof raw.pieceSetId === "string" ? raw.pieceSetId : fallback.pieceSetId);
+  const background = backgroundById(typeof raw.backgroundId === "string" ? raw.backgroundId : fallback.backgroundId);
+  const colors = raw.colors ?? fallback.colors;
+  return {
+    version: 1,
+    themeId: typeof raw.themeId === "string" && themeById(raw.themeId) ? raw.themeId : null,
+    boardId: board.id,
+    pieceSetId: pieces.id,
+    backgroundId: background.id,
+    paletteId: typeof raw.paletteId === "string" && paletteById(raw.paletteId) ? raw.paletteId : null,
+    colors: {
+      light: isHex(colors.light) ? colors.light : board.light,
+      dark: isHex(colors.dark) ? colors.dark : board.dark,
+      whitePiece: isHex(colors.whitePiece) ? colors.whitePiece : pieces.white,
+      blackPiece: isHex(colors.blackPiece) ? colors.blackPiece : pieces.black,
+      highlight: isHex(colors.highlight) ? colors.highlight : fallback.colors.highlight,
+      lastMove: isHex(colors.lastMove) ? colors.lastMove : fallback.colors.lastMove,
+      check: isHex(colors.check) ? colors.check : fallback.colors.check,
+      background: isHex(colors.background) ? colors.background : fallback.colors.background,
+      accent: isHex(colors.accent) ? colors.accent : fallback.colors.accent,
+    },
+    customBackground:
+      typeof raw.customBackground === "string" &&
+      /^data:image\/(png|jpeg|webp);base64,/.test(raw.customBackground) &&
+      raw.customBackground.length <= 2_100_000
+        ? raw.customBackground
+        : null,
+    updatedAt: typeof raw.updatedAt === "string" ? raw.updatedAt : fallback.updatedAt,
+  };
+}
+
+export function appearanceFromTheme(themeId: string): Appearance {
+  const theme = themeById(themeId);
+  const base = defaultAppearance();
+  if (!theme) return base;
+  const board = boardById(theme.boardId);
+  const pieces = pieceSetById(theme.pieceSetId);
+  const palette = paletteById(theme.paletteId);
+  return {
+    ...base,
+    themeId: theme.id,
+    boardId: board.id,
+    pieceSetId: pieces.id,
+    backgroundId: theme.backgroundId,
+    paletteId: palette?.id ?? null,
+    colors: palette ? colorsFromPalette(palette) : base.colors,
+    customBackground: null,
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+export function colorsFromPalette(palette: PaletteDef): AppearanceColors {
+  return {
+    light: palette.light,
+    dark: palette.dark,
+    whitePiece: palette.whitePiece,
+    blackPiece: palette.blackPiece,
+    highlight: palette.highlight,
+    lastMove: palette.lastMove,
+    check: palette.check,
+    background: palette.background,
+    accent: palette.accent,
+  };
+}
+
+export function subscribeAppearance(listener: () => void) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+function emit() {
+  for (const listener of listeners) listener();
+}
+
+let cachedRaw = "";
+let cachedAppearance = defaultAppearance();
+
+export function readAppearance(): Appearance {
+  if (typeof window === "undefined") return defaultAppearance();
+  const raw = window.localStorage.getItem(APPEARANCE_KEY) ?? "";
+  if (raw === cachedRaw) return cachedAppearance;
+  cachedRaw = raw;
+  try {
+    cachedAppearance = parseAppearance(JSON.parse(raw || "null"));
+  } catch {
+    cachedAppearance = defaultAppearance();
+  }
+  return cachedAppearance;
+}
+
+export function writeAppearance(next: Appearance) {
+  const saved = { ...parseAppearance(next), updatedAt: new Date().toISOString() };
+  const raw = JSON.stringify(saved);
+  window.localStorage.setItem(APPEARANCE_KEY, raw);
+  cachedRaw = raw;
+  cachedAppearance = saved;
+  emit();
+  return saved;
+}
+
+const SERVER_APPEARANCE = defaultAppearance();
+
+export function serverAppearance() {
+  return SERVER_APPEARANCE;
+}
+
+export function readPresets(): AppearancePreset[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = JSON.parse(window.localStorage.getItem(PRESETS_KEY) ?? "[]") as AppearancePreset[];
+    if (!Array.isArray(raw)) return [];
+    return raw
+      .filter((item) => item && typeof item.id === "string" && typeof item.name === "string")
+      .map((item) => ({ id: item.id, name: item.name.slice(0, 40), appearance: parseAppearance(item.appearance) }));
+  } catch {
+    return [];
+  }
+}
+
+export function writePresets(presets: AppearancePreset[]) {
+  window.localStorage.setItem(PRESETS_KEY, JSON.stringify(presets));
+  emit();
+}

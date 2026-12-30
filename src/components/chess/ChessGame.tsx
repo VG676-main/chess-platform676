@@ -10,7 +10,11 @@ import {
 } from "react";
 import dynamic from "next/dynamic";
 import type { Color, Move, PieceSymbol, Square } from "chess.js";
+import { useAppearance } from "@/components/customize/AppearanceProvider";
+import { PieceMark } from "@/components/customize/PieceMark";
 import { Card } from "@/components/ui/Card";
+import { boardById, pieceSetById } from "@/lib/customize/catalog";
+import { boardTextureUrl } from "@/lib/customize/textures";
 import {
   readBoardMode,
   readBoardOrientation,
@@ -27,7 +31,6 @@ import {
   kingSquare,
   legalTargets,
   outcomeLabel,
-  pieceGlyph,
   promotionChoices,
   tryMove,
   type GameOutcome,
@@ -223,6 +226,14 @@ export function ChessGame({
     () => defaultOrientation,
   );
   const mode = useSyncExternalStore(subscribeBoardMode, readBoardMode, serverBoardMode);
+  const appearance = useAppearance();
+  const texturesReady = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
+  const boardStyle = boardById(appearance.boardId);
+  const pieceStyle = pieceSetById(appearance.pieceSetId);
   const [pending, setPending] = useState<PendingPromotion | null>(null);
   const [promotionOptions, setPromotionOptions] = useState<PromotionPiece[]>([]);
   const [claimedDraw, setClaimedDraw] = useState<string | null>(null);
@@ -503,7 +514,11 @@ export function ChessGame({
                   col: index % 8,
                   row: Math.floor(index / 8),
                 };
-                const dark = (col + row) % 2 === 1;
+                const file = square.charCodeAt(0) - 97;
+                const rank = Number(square[1]);
+                const dark = (file + rank) % 2 === 1;
+                const squareColor = dark ? appearance.colors.dark : appearance.colors.light;
+                const texture = texturesReady ? boardTextureUrl(boardStyle.pattern, squareColor, file * 8 + rank) : "";
                 const occupied = tokens.some((token) => token.square === square);
                 const isTarget = targets.includes(square);
                 const isLast =
@@ -519,9 +534,12 @@ export function ChessGame({
                     type="button"
                     role="gridcell"
                     aria-label={square}
-                    className={`relative aspect-square ${
-                      dark ? "bg-[var(--board-dark)]" : "bg-[var(--board-light)]"
-                    }`}
+                    className="relative aspect-square"
+                    style={{
+                      backgroundColor: squareColor,
+                      backgroundImage: texture ? `url(${texture})` : undefined,
+                      backgroundSize: "cover",
+                    }}
                     onClick={() => {
                       if (suppressClick.current) {
                         suppressClick.current = false;
@@ -538,13 +556,13 @@ export function ChessGame({
                     }}
                   >
                     {isLast ? (
-                      <span className="absolute inset-0 bg-[rgba(214,176,74,0.28)]" />
+                      <span className="absolute inset-0" style={{ background: appearance.colors.lastMove, opacity: 0.38 }} />
                     ) : null}
                     {isSelected ? (
-                      <span className="absolute inset-0 bg-[rgba(31,106,82,0.28)]" />
+                      <span className="absolute inset-0" style={{ background: appearance.colors.highlight, opacity: 0.34 }} />
                     ) : null}
                     {isCheck ? (
-                      <span className="absolute inset-0 bg-[rgba(154,75,50,0.42)]" />
+                      <span className="absolute inset-0" style={{ background: appearance.colors.check, opacity: 0.45 }} />
                     ) : null}
                     {showRank ? (
                       <span
@@ -595,20 +613,17 @@ export function ChessGame({
                         left: `${col * 12.5}%`,
                         top: `${row * 12.5}%`,
                         opacity: hidden ? 0 : 1,
-                        color: token.color === "w" ? "#f7f3ea" : "#17201c",
-                        WebkitTextStroke:
-                          token.color === "w" ? "1px #1c2421" : "0",
-                        textShadow:
-                          token.color === "w"
-                            ? "0 1px 0 rgba(28, 36, 33, 0.35)"
-                            : "0 1px 0 rgba(255, 255, 255, 0.12)",
-                        fontFamily:
-                          '"Segoe UI Symbol", "Noto Sans Symbols 2", "Apple Symbols", serif',
+                        color: token.color === "w" ? appearance.colors.whitePiece : appearance.colors.blackPiece,
                         transition:
                           "left 180ms cubic-bezier(0.2, 0.8, 0.2, 1), top 180ms cubic-bezier(0.2, 0.8, 0.2, 1)",
                       }}
                     >
-                      {pieceGlyph(token.type, token.color)}
+                      <PieceMark
+                        type={token.type}
+                        color={token.color}
+                        silhouette={pieceStyle.silhouette}
+                        fill={token.color === "w" ? appearance.colors.whitePiece : appearance.colors.blackPiece}
+                      />
                     </span>
                   );
                 })}
@@ -619,14 +634,14 @@ export function ChessGame({
                       left: drag.x,
                       top: drag.y,
                       transform: "translate(-50%, -50%)",
-                      color: draggedPiece.color === "w" ? "#f7f3ea" : "#17201c",
-                      WebkitTextStroke:
-                        draggedPiece.color === "w" ? "1px #1c2421" : "0",
-                      fontFamily:
-                        '"Segoe UI Symbol", "Noto Sans Symbols 2", "Apple Symbols", serif',
                     }}
                   >
-                    {pieceGlyph(draggedPiece.type, draggedPiece.color)}
+                    <PieceMark
+                      type={draggedPiece.type}
+                      color={draggedPiece.color}
+                      silhouette={pieceStyle.silhouette}
+                      fill={draggedPiece.color === "w" ? appearance.colors.whitePiece : appearance.colors.blackPiece}
+                    />
                   </span>
                 ) : null}
               </div>
