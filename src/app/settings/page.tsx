@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import { LogoutButton } from "@/components/auth/LogoutButton";
+import { Card } from "@/components/ui/Card";
 import {
   AvatarSettingsForm,
   ProfileSettingsForm,
@@ -54,6 +56,25 @@ async function SettingsContent() {
         showRatingHistory={settings.showRatingHistory}
         showGameHistory={settings.showGameHistory}
       />
+      <Card className="p-5">
+        <h2 className="display text-2xl">Разделы</h2>
+        <div className="mt-4 flex flex-wrap gap-2">
+          {[
+            ["/history", "История"],
+            ["/analysis", "Анализ"],
+            ["/puzzles", "Задачи"],
+            ["/openings", "Дебюты"],
+            ["/learn", "Обучение"],
+            ["/coach", "Тренер"],
+            ["/customize", "Оформление"],
+            ["/shop", "Магазин"],
+          ].map(([href, label]) => (
+            <Link key={href} href={href} className="btn btn-secondary">
+              {label}
+            </Link>
+          ))}
+        </div>
+      </Card>
       <div className="md:hidden">
         <LogoutButton />
       </div>

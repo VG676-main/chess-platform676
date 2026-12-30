@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { LogoutButton } from "@/components/auth/LogoutButton";
+import { MobileSections } from "@/components/layout/MobileSections";
 import { primaryNav } from "@/lib/navigation";
 
 export function SiteHeader({
@@ -11,7 +12,7 @@ export function SiteHeader({
 }) {
   return (
     <header className="sticky top-0 z-30 border-b border-[var(--line)] bg-[color-mix(in_srgb,var(--ivory)_82%,white)] backdrop-blur-xl">
-      <div className="page-shell flex h-[var(--header-h)] min-w-0 items-center justify-between gap-4">
+      <div className="page-shell flex min-h-[var(--header-h)] min-w-0 items-center justify-between gap-4 py-2">
         <Link href="/" className="flex shrink-0 items-center gap-3">
           <span className="grid h-10 w-10 place-items-center rounded-2xl bg-[var(--pine)] text-lg text-[#f7fbf8]">
             ♔
@@ -20,18 +21,17 @@ export function SiteHeader({
         </Link>
 
         <div className="relative hidden min-w-0 flex-1 md:block">
-          <nav className="flex min-w-0 items-center gap-1 overflow-x-auto pr-6" aria-label="Основная навигация">
+          <nav className="flex min-w-0 flex-wrap items-center gap-1" aria-label="Основная навигация">
             {primaryNav.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                className="shrink-0 rounded-full px-2.5 py-2 text-sm font-bold text-[var(--ink-soft)] transition-colors hover:bg-black/5 hover:text-[var(--ink)]"
+                className="rounded-full px-2.5 py-2 text-sm font-bold text-[var(--ink-soft)] transition-colors hover:bg-black/5 hover:text-[var(--ink)]"
               >
                 {item.label}
               </Link>
             ))}
           </nav>
-          <span className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-[color-mix(in_srgb,var(--ivory)_82%,white)] to-transparent" aria-hidden="true" />
         </div>
 
         <div className="hidden shrink-0 items-center gap-2 md:flex">
@@ -63,13 +63,7 @@ export function SiteHeader({
           </Link>
         </div>
       </div>
-      <nav className="page-shell flex gap-2 overflow-x-auto pb-2 md:hidden" aria-label="Разделы">
-        {primaryNav.map((item) => (
-          <Link key={item.href} href={item.href} className="shrink-0 rounded-full px-3 py-2 text-sm font-bold text-[var(--ink-soft)]">
-            {item.label}
-          </Link>
-        ))}
-      </nav>
+      <MobileSections />
     </header>
   );
 }

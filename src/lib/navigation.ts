@@ -1,6 +1,7 @@
 export const primaryNav = [
   { href: "/", label: "Главная" },
   { href: "/play", label: "Играть" },
+  { href: "/history", label: "История" },
   { href: "/analysis", label: "Анализ" },
   { href: "/puzzles", label: "Задачи" },
   { href: "/openings", label: "Дебюты" },

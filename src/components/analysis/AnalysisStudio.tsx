@@ -147,11 +147,22 @@ export function AnalysisStudio({ historyId }: { historyId: string | null }) {
       setProgress("");
       localStorage.setItem(`larpchess_analysis_${level}`, JSON.stringify({ pgn, report: next }));
       if (historyId) {
-        await fetch("/api/analysis/history", {
+        setProgress("Сервер сохраняет разбор Stockfish…");
+        const saved = await fetch("/api/analysis/history", {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ id: historyId, level, analysis: next }),
+          body: JSON.stringify({ id: historyId, level }),
         });
+        const savedData = (await saved.json().catch(() => null)) as {
+          ok?: boolean;
+          message?: string;
+          analysis?: GameReport;
+        } | null;
+        if (!saved.ok || !savedData?.ok || !savedData.analysis) {
+          throw new Error(savedData?.message || "Разбор показан, но сервер его не сохранил.");
+        }
+        setReport(savedData.analysis);
+        setPly(savedData.analysis.worstMove?.ply ?? savedData.analysis.moves.length);
       }
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Разбор партии не выполнен.");

@@ -138,6 +138,7 @@ export async function recordBotGameHistory(db: Db, gameId: string) {
     finalFen: game.fen,
     moves: game.moves.map((move) => move.san),
   });
+  await awardFinishedGameAchievements(db, game.accountId);
 }
 
 export async function recordMatchHistory(db: Db, matchId: string) {
@@ -184,6 +185,26 @@ export async function recordMatchHistory(db: Db, matchId: string) {
     playerColor: "b",
     opponentName: match.white.nickname,
   });
+  await awardFinishedGameAchievements(db, match.white.id);
+  await awardFinishedGameAchievements(db, match.black.id);
+}
+
+async function awardFinishedGameAchievements(db: Db, accountId: string) {
+  const games = await db.gameHistory.findMany({
+    where: { accountId },
+    select: { outcome: true },
+  });
+  const awards: string[] = [];
+  if (games.length >= 1) awards.push("first-game");
+  if (games.some((game) => game.outcome === "win")) awards.push("first-win");
+  if (games.length >= 10) awards.push("ten-games");
+  for (const achievementId of awards) {
+    await db.accountAchievement.upsert({
+      where: { accountId_achievementId: { accountId, achievementId } },
+      create: { accountId, achievementId },
+      update: {},
+    });
+  }
 }
 
 export async function backfillAccountHistory(accountId: string) {
@@ -203,6 +224,7 @@ export async function backfillAccountHistory(accountId: string) {
     ]);
     for (const game of botGames) await recordBotGameHistory(prisma, game.id);
     for (const match of matches) await recordMatchHistory(prisma, match.id);
+    await awardFinishedGameAchievements(prisma, accountId);
   });
 }
 

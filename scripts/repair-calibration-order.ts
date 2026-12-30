@@ -3,7 +3,7 @@ import path from "node:path";
 import { Chess } from "chess.js";
 import { chooseBotMove } from "../src/server/bots/choose";
 import { createEngine, disposeEngine, type StockfishEngine } from "../src/server/engine/stockfish";
-import type { CalibrationFile, CalibrationLevel } from "../src/lib/bots/calibration";
+import type { CalibrationFile } from "../src/lib/bots/calibration";
 
 const calibrationPath = path.join(process.cwd(), "src", "lib", "bots", "calibration.json");
 

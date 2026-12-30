@@ -135,6 +135,11 @@ describe("saved game history", { skip: !process.env.DATABASE_URL }, () => {
     assert.equal(blackHistory.games[0]?.outcome, "win");
     assert.equal(blackHistory.games[0]?.playerColor, "b");
 
+    const whiteAwards = await prisma.accountAchievement.findMany({ where: { accountId: white.id } });
+    const blackAwards = await prisma.accountAchievement.findMany({ where: { accountId: black.id } });
+    assert.equal(whiteAwards.some((item) => item.achievementId === "first-game"), true);
+    assert.equal(blackAwards.some((item) => item.achievementId === "first-win"), true);
+
     const wins = await listAccountHistory(black.id, black.id, { outcome: "win" });
     assert.equal(wins.ok, true);
     if (!wins.ok) return;
