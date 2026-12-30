@@ -12,7 +12,7 @@ export default function CustomizePage() {
         <p className="eyebrow">Коллекция</p>
         <h1 className="display mt-2 text-4xl">Оформление шахмат</h1>
         <p className="muted mt-3 max-w-2xl text-sm leading-6">
-          Этап A: 15 досок, 10 комплектов фигур, 10 фонов и 5 готовых тем. Доску, фигуры, фон и цвета можно сочетать самостоятельно.
+          Этап B: 35 досок, 25 комплектов фигур, 25 фонов и отдельные материалы. Доску, фигуры, фон, материал и цвета можно сочетать самостоятельно.
         </p>
       </div>
       <CustomizeStudio />

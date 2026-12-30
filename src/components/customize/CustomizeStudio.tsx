@@ -15,6 +15,8 @@ import {
   backgrounds,
   boardById,
   boards,
+  materialById,
+  materials,
   palettes,
   pieceSetById,
   pieceSets,
@@ -47,9 +49,18 @@ export function CustomizeStudio() {
   const board = boardById(appearance.boardId);
   const pieces = pieceSetById(appearance.pieceSetId);
 
+  const needle = query.toLowerCase();
   const filteredBoards = useMemo(
-    () => boards.filter((item) => `${item.name} ${item.category}`.toLowerCase().includes(query.toLowerCase())),
-    [query],
+    () => boards.filter((item) => `${item.name} ${item.category}`.toLowerCase().includes(needle)),
+    [needle],
+  );
+  const filteredPieces = useMemo(
+    () => pieceSets.filter((item) => `${item.name} ${item.category}`.toLowerCase().includes(needle)),
+    [needle],
+  );
+  const filteredBackgrounds = useMemo(
+    () => backgrounds.filter((item) => `${item.name} ${item.category}`.toLowerCase().includes(needle)),
+    [needle],
   );
 
   async function apply(next: Appearance) {
@@ -63,7 +74,7 @@ export function CustomizeStudio() {
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
       <section
-        className="overflow-hidden rounded-[28px] border border-[var(--line)] p-4 shadow-[var(--shadow)]"
+        className="overflow-hidden rounded-[28px] border border-[var(--line)] p-4 shadow-[var(--shadow)] lg:sticky lg:top-4 lg:self-start"
         style={{
           backgroundImage: backgroundUrl ? `url(${backgroundUrl})` : undefined,
           backgroundSize: "cover",
@@ -103,15 +114,15 @@ export function CustomizeStudio() {
             );
           })}
         </div>
-        <p className="mt-3 mb-16 text-sm text-[var(--ink)] md:mb-0">
-          {board.name} · {pieces.name} · {backgroundById(appearance.backgroundId).name}
+        <p className="mt-3 mb-16 inline-block rounded-full bg-[var(--paper)] px-3 py-1 text-sm text-[var(--ink)] md:mb-0">
+          {board.name} · {pieces.name} · {backgroundById(appearance.backgroundId).name} · {materialById(appearance.boardMaterialId).name}
         </p>
       </section>
 
       <aside className="grid gap-4">
         <label className="field">
-          <span>Поиск доски</span>
-          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Classic Oak" />
+          <span>Поиск</span>
+          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Mahogany, Gothic, пустыня" />
         </label>
 
         <section className="card p-4">
@@ -156,7 +167,7 @@ export function CustomizeStudio() {
         <section className="card p-4">
           <h2 className="display text-2xl">Фигуры</h2>
           <div className="mt-3 grid max-h-56 gap-2 overflow-auto">
-            {pieceSets.map((item) => (
+            {filteredPieces.map((item) => (
               <button
                 key={item.id}
                 type="button"
@@ -179,7 +190,7 @@ export function CustomizeStudio() {
         <section className="card p-4">
           <h2 className="display text-2xl">Фоны</h2>
           <div className="mt-3 grid max-h-48 gap-2 overflow-auto">
-            {backgrounds.map((item) => (
+            {filteredBackgrounds.map((item) => (
               <button
                 key={item.id}
                 type="button"
@@ -209,6 +220,36 @@ export function CustomizeStudio() {
               }}
             />
           </label>
+        </section>
+
+        <section className="card p-4">
+          <h2 className="display text-2xl">Материалы</h2>
+          <p className="muted mt-2 text-sm">Материал доски</p>
+          <div className="mt-2 grid max-h-40 gap-2 overflow-auto">
+            {materials.map((item) => (
+              <button
+                key={`board-${item.id}`}
+                type="button"
+                className={appearance.boardMaterialId === item.id ? "btn btn-primary" : "btn btn-secondary"}
+                onClick={() => void apply({ ...appearance, themeId: null, boardMaterialId: item.id })}
+              >
+                {item.name}
+              </button>
+            ))}
+          </div>
+          <p className="muted mt-3 text-sm">Материал фигур</p>
+          <div className="mt-2 grid max-h-40 gap-2 overflow-auto">
+            {materials.map((item) => (
+              <button
+                key={`piece-${item.id}`}
+                type="button"
+                className={appearance.pieceMaterialId === item.id ? "btn btn-primary" : "btn btn-secondary"}
+                onClick={() => void apply({ ...appearance, themeId: null, pieceMaterialId: item.id })}
+              >
+                {item.name}
+              </button>
+            ))}
+          </div>
         </section>
 
         <section className="card p-4">

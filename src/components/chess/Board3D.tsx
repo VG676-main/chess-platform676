@@ -38,7 +38,7 @@ import {
 } from "@/lib/chess/board-view";
 import { createPieceKit, createPieceMesh } from "@/components/chess/piece-models";
 import { useAppearance } from "@/components/customize/AppearanceProvider";
-import { boardById, pieceSetById } from "@/lib/customize/catalog";
+import { boardById, materialById, pieceSetById } from "@/lib/customize/catalog";
 import { boardTextureUrl } from "@/lib/customize/textures";
 import { TextureLoader } from "three";
 
@@ -331,13 +331,25 @@ export function Board3D({
       const current = propsRef.current.appearance;
       const board = boardById(current.boardId);
       const pieces = pieceSetById(current.pieceSetId);
+      const boardFinish = materialById(current.boardMaterialId);
+      const pieceFinish = materialById(current.pieceMaterialId);
       frameMaterial.color.set(board.frame);
       whiteMaterial.color.set(current.colors.whitePiece);
       blackMaterial.color.set(current.colors.blackPiece);
-      whiteMaterial.roughness = pieces.roughness;
-      blackMaterial.roughness = pieces.roughness;
-      whiteMaterial.metalness = pieces.metalness;
-      blackMaterial.metalness = pieces.metalness;
+      whiteMaterial.roughness = pieceFinish.roughness ?? pieces.roughness;
+      blackMaterial.roughness = pieceFinish.roughness ?? pieces.roughness;
+      whiteMaterial.metalness = pieceFinish.metalness ?? pieces.metalness;
+      blackMaterial.metalness = pieceFinish.metalness ?? pieces.metalness;
+      whiteMaterial.clearcoat = pieceFinish.clearcoat;
+      blackMaterial.clearcoat = pieceFinish.clearcoat;
+      whiteMaterial.opacity = pieceFinish.opacity;
+      blackMaterial.opacity = pieceFinish.opacity;
+      whiteMaterial.transparent = pieceFinish.opacity < 1;
+      blackMaterial.transparent = pieceFinish.opacity < 1;
+      whiteMaterial.emissive.set(pieceFinish.emissive);
+      blackMaterial.emissive.set(pieceFinish.emissive);
+      whiteMaterial.emissiveIntensity = pieceFinish.emissive === "#000000" ? 0 : 0.28;
+      blackMaterial.emissiveIntensity = pieceFinish.emissive === "#000000" ? 0 : 0.28;
       lastMaterial.color.set(current.colors.lastMove);
       selectMaterial.color.set(current.colors.highlight);
       checkMaterial.color.set(current.colors.check);
@@ -349,8 +361,13 @@ export function Board3D({
         const material = mesh.material as MeshStandardMaterial;
         const color = dark ? current.colors.dark : current.colors.light;
         material.color.set(color);
-        material.roughness = hybrid ? Math.min(0.72, board.roughness + 0.08) : board.roughness;
-        material.metalness = board.metalness;
+        const roughness = boardFinish.roughness ?? board.roughness;
+        material.roughness = hybrid ? Math.min(0.72, roughness + 0.08) : roughness;
+        material.metalness = boardFinish.metalness ?? board.metalness;
+        material.transparent = boardFinish.opacity < 1;
+        material.opacity = boardFinish.id === "auto" ? 1 : Math.max(0.78, boardFinish.opacity);
+        material.emissive.set(boardFinish.emissive);
+        material.emissiveIntensity = boardFinish.emissive === "#000000" ? 0 : 0.16;
         const url = boardTextureUrl(board.pattern, color, file * 8 + rank, mobile ? 96 : 160);
         if (url) {
           let texture = textureCache.get(url);

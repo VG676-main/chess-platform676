@@ -1,14 +1,15 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { appearanceFromTheme, defaultAppearance, parseAppearance } from "./appearance";
-import { backgrounds, boards, pieceSets, pieceTypes, themes } from "./catalog";
+import { backgrounds, boards, materials, pieceSets, pieceTypes, themes } from "./catalog";
 import { appearanceContrastIssues, contrastRatio, suggestedPieceColors } from "./contrast";
 
 describe("customization catalog", () => {
-  it("ships the stage A counts with complete piece sets", () => {
-    assert.equal(boards.length, 15);
-    assert.equal(pieceSets.length, 10);
-    assert.equal(backgrounds.length, 10);
+  it("ships the stage B counts with complete piece sets", () => {
+    assert.equal(boards.length, 35);
+    assert.equal(pieceSets.length, 25);
+    assert.equal(backgrounds.length, 25);
+    assert.equal(materials.length, 12);
     assert.equal(themes.length, 5);
     assert.equal(new Set(boards.map((item) => item.pattern)).size, boards.length);
     assert.equal(new Set(pieceSets.map((item) => item.silhouette)).size, pieceSets.length);
@@ -32,6 +33,11 @@ describe("customization catalog", () => {
     const repaired = parseAppearance({ boardId: "missing", pieceSetId: "missing", colors: { light: "red" } });
     assert.equal(repaired.boardId, defaultAppearance().boardId);
     assert.equal(repaired.colors.light, defaultAppearance().colors.light);
+    assert.equal(repaired.boardMaterialId, "auto");
+    const kept = parseAppearance({ ...saved, boardId: "mahogany", pieceSetId: "gothic", boardMaterialId: "metallic" });
+    assert.equal(kept.boardId, "mahogany");
+    assert.equal(kept.pieceSetId, "gothic");
+    assert.equal(kept.boardMaterialId, "metallic");
   });
 
   it("warns when pieces blend into the board", () => {
@@ -52,7 +58,7 @@ describe("customization catalog", () => {
     assert.equal(readable.length, 0);
   });
 
-  it("keeps default pieces readable on every stage A board", () => {
+  it("keeps default pieces readable on every stage B board", () => {
     for (const board of boards) {
       const issues = appearanceContrastIssues({
         light: board.light,

@@ -169,6 +169,53 @@ function knightGeometry(silhouette: PieceSilhouette) {
     shape.lineTo(-0.24, 0.28);
     shape.lineTo(-0.14, 0.12);
     shape.closePath();
+  } else if (silhouette === "shogun" || silhouette === "chinese") {
+    shape.moveTo(-0.18, 0.0);
+    shape.lineTo(0.22, 0.0);
+    shape.lineTo(0.2, 0.14);
+    shape.lineTo(0.32, 0.3);
+    shape.lineTo(0.14, 0.4);
+    shape.lineTo(0.2, 0.72);
+    shape.lineTo(-0.02, 0.6);
+    shape.lineTo(-0.16, 0.74);
+    shape.lineTo(-0.12, 0.42);
+    shape.lineTo(-0.26, 0.28);
+    shape.closePath();
+  } else if (silhouette === "darkfantasy" || silhouette === "gothic") {
+    shape.moveTo(-0.16, 0.0);
+    shape.lineTo(0.2, 0.0);
+    shape.lineTo(0.24, 0.18);
+    shape.lineTo(0.1, 0.26);
+    shape.lineTo(0.34, 0.46);
+    shape.lineTo(0.08, 0.5);
+    shape.lineTo(0.14, 0.8);
+    shape.lineTo(-0.1, 0.62);
+    shape.lineTo(-0.24, 0.36);
+    shape.closePath();
+  } else if (silhouette === "angel" || silhouette === "floral" || silhouette === "porcelain" || silhouette === "byzantine" || silhouette === "modern") {
+    shape.moveTo(-0.18, 0.0);
+    shape.lineTo(0.2, 0.0);
+    shape.lineTo(0.22, 0.1);
+    shape.quadraticCurveTo(0.08, 0.2, 0.14, 0.36);
+    shape.quadraticCurveTo(0.34, 0.46, 0.24, 0.62);
+    shape.lineTo(0.04, 0.56);
+    shape.lineTo(-0.02, 0.78);
+    shape.quadraticCurveTo(-0.18, 0.8, -0.14, 0.6);
+    shape.quadraticCurveTo(-0.32, 0.46, -0.18, 0.28);
+    shape.closePath();
+  } else if (silhouette === "robotic" || silhouette === "holo") {
+    shape.moveTo(-0.18, 0.0);
+    shape.lineTo(0.2, 0.0);
+    shape.lineTo(0.22, 0.16);
+    shape.lineTo(0.08, 0.22);
+    shape.lineTo(0.3, 0.42);
+    shape.lineTo(0.12, 0.5);
+    shape.lineTo(0.18, 0.74);
+    shape.lineTo(-0.04, 0.6);
+    shape.lineTo(-0.2, 0.68);
+    shape.lineTo(-0.14, 0.38);
+    shape.lineTo(-0.26, 0.24);
+    shape.closePath();
   } else if (silhouette === "origami") {
     shape.moveTo(-0.16, 0.0);
     shape.lineTo(0.18, 0.0);
@@ -181,7 +228,7 @@ function knightGeometry(silhouette: PieceSilhouette) {
     shape.lineTo(-0.22, 0.34);
     shape.lineTo(-0.1, 0.16);
     shape.closePath();
-  } else if (silhouette === "minimal" || silhouette === "crystal") {
+  } else if (silhouette === "minimal" || silhouette === "crystal" || silhouette === "ice-piece" || silhouette === "geometric") {
     shape.moveTo(-0.14, 0.0);
     shape.lineTo(0.16, 0.0);
     shape.lineTo(0.18, 0.18);
@@ -192,7 +239,7 @@ function knightGeometry(silhouette: PieceSilhouette) {
     shape.lineTo(-0.18, 0.4);
     shape.lineTo(-0.12, 0.18);
     shape.closePath();
-  } else if (silhouette === "imperial" || silhouette === "marble") {
+  } else if (silhouette === "imperial" || silhouette === "marble" || silhouette === "royal" || silhouette === "jade-piece") {
     shape.moveTo(-0.22, 0.0);
     shape.lineTo(0.24, 0.0);
     shape.lineTo(0.26, 0.1);
@@ -247,14 +294,25 @@ export type PieceKit = {
 };
 
 function styledSegments(segments: number, silhouette: PieceSilhouette) {
-  if (silhouette === "crystal" || silhouette === "origami") return Math.max(6, Math.round(segments / 3));
-  if (silhouette === "cyber") return 6;
-  if (silhouette === "minimal") return Math.max(10, Math.round(segments / 2));
+  if (silhouette === "crystal" || silhouette === "origami" || silhouette === "ice-piece" || silhouette === "geometric") {
+    return Math.max(6, Math.round(segments / 3));
+  }
+  if (silhouette === "cyber" || silhouette === "robotic" || silhouette === "holo") return 6;
+  if (silhouette === "minimal" || silhouette === "darkfantasy" || silhouette === "gothic") return Math.max(8, Math.round(segments / 2));
   return segments;
 }
 
 function facetedBody(type: PieceSymbol, silhouette: PieceSilhouette) {
-  const sides = silhouette === "origami" ? 4 : silhouette === "cyber" ? 6 : silhouette === "crystal" ? 5 : 12;
+  const sides =
+    silhouette === "origami" || silhouette === "geometric"
+      ? 4
+      : silhouette === "cyber" || silhouette === "robotic" || silhouette === "holo"
+        ? 6
+        : silhouette === "crystal" || silhouette === "ice-piece"
+          ? 5
+          : silhouette === "darkfantasy" || silhouette === "gothic"
+            ? 8
+            : 12;
   if (type === "p") {
     const body = new ConeGeometry(silhouette === "minimal" ? 0.16 : 0.2, silhouette === "minimal" ? 0.4 : 0.5, sides);
     body.translate(0, silhouette === "minimal" ? 0.2 : 0.25, 0);
@@ -281,14 +339,40 @@ function facetedBody(type: PieceSymbol, silhouette: PieceSilhouette) {
 }
 
 function usesFacetedBody(silhouette: PieceSilhouette) {
-  return silhouette === "crystal" || silhouette === "origami" || silhouette === "cyber" || silhouette === "minimal";
+  return (
+    silhouette === "crystal" ||
+    silhouette === "origami" ||
+    silhouette === "cyber" ||
+    silhouette === "minimal" ||
+    silhouette === "ice-piece" ||
+    silhouette === "geometric" ||
+    silhouette === "robotic" ||
+    silhouette === "holo" ||
+    silhouette === "darkfantasy" ||
+    silhouette === "gothic"
+  );
 }
 
 export function createPieceKit(segments: number, silhouette: PieceSilhouette = "staunton"): PieceKit {
   const detail = styledSegments(segments, silhouette);
-  const tall = silhouette === "tournament" ? 1.14 : silhouette === "marble" ? 0.94 : silhouette === "samurai" ? 0.96 : 1;
+  const tall =
+    silhouette === "tournament" || silhouette === "modern" || silhouette === "angel" || silhouette === "gothic"
+      ? 1.14
+      : silhouette === "marble" || silhouette === "jade-piece" || silhouette === "porcelain"
+        ? 0.94
+        : silhouette === "samurai" || silhouette === "shogun"
+          ? 0.96
+          : silhouette === "royal" || silhouette === "chinese"
+            ? 1.08
+            : 1;
   const wide =
-    silhouette === "imperial" || silhouette === "marble" ? 1.12 : silhouette === "dragon" ? 0.9 : silhouette === "samurai" ? 1.04 : 1;
+    silhouette === "imperial" || silhouette === "marble" || silhouette === "royal" || silhouette === "byzantine" || silhouette === "jade-piece"
+      ? 1.12
+      : silhouette === "dragon" || silhouette === "angel"
+        ? 0.9
+        : silhouette === "samurai" || silhouette === "shogun" || silhouette === "chinese"
+          ? 1.04
+          : 1;
   const geometries: Record<PieceSymbol, BufferGeometry> = usesFacetedBody(silhouette)
     ? {
         p: facetedBody("p", silhouette),
@@ -403,9 +487,20 @@ export function createPieceMesh(
     body.castShadow = true;
   }
 
-  if (kit.silhouette === "samurai" && type !== "n") {
+  if ((kit.silhouette === "samurai" || kit.silhouette === "shogun" || kit.silhouette === "chinese") && type !== "n") {
     const collar = addMesh(group, kit.base, material, type === "p" ? 0.36 : 0.48);
-    collar.scale.set(0.86, 0.7, 0.86);
+    collar.scale.set(kit.silhouette === "chinese" ? 1.05 : 0.86, 0.7, kit.silhouette === "chinese" ? 1.05 : 0.86);
+  }
+
+  if ((kit.silhouette === "angel" || kit.silhouette === "floral") && type !== "n") {
+    const wing = addMesh(group, kit.crossArm, material, type === "p" ? 0.4 : 0.52);
+    wing.rotation.z = Math.PI / 2;
+    wing.scale.set(1.8, 1, 1);
+  }
+
+  if (kit.silhouette === "byzantine" && (type === "k" || type === "q")) {
+    const dome = addMesh(group, kit.pearl, material, type === "k" ? 0.98 : 0.9);
+    dome.scale.setScalar(2.6);
   }
 
   if (kit.silhouette === "dragon" && (type === "k" || type === "q")) {
@@ -417,7 +512,7 @@ export function createPieceMesh(
     hornBack.position.x = -0.08;
   }
 
-  if (type === "k" && kit.silhouette === "cyber") {
+  if (type === "k" && (kit.silhouette === "cyber" || kit.silhouette === "robotic" || kit.silhouette === "holo")) {
     addMesh(group, kit.crossStem, material, 1.02);
   }
 
@@ -425,7 +520,7 @@ export function createPieceMesh(
     addMesh(group, kit.crossArm, material, 0.92);
   }
 
-  if (kit.silhouette === "crystal" && type !== "n" && type !== "p") {
+  if ((kit.silhouette === "crystal" || kit.silhouette === "ice-piece") && type !== "n" && type !== "p") {
     const facet = addMesh(group, kit.pearl, material, type === "k" ? 1.02 : 0.9);
     facet.scale.setScalar(1.4);
   }

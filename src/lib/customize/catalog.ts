@@ -13,7 +13,27 @@ export type BoardPattern =
   | "galaxy"
   | "cyber"
   | "neon"
-  | "plain";
+  | "plain"
+  | "mahogany"
+  | "bamboo"
+  | "cherry"
+  | "smoked"
+  | "marble-green"
+  | "onyx"
+  | "obsidian"
+  | "malachite"
+  | "lapis"
+  | "amethyst"
+  | "rose-gold"
+  | "copper"
+  | "steel"
+  | "brass"
+  | "frost"
+  | "sapphire"
+  | "autumn"
+  | "ice"
+  | "moss"
+  | "rune";
 
 export type PieceSilhouette =
   | "staunton"
@@ -25,7 +45,22 @@ export type PieceSilhouette =
   | "marble"
   | "cyber"
   | "origami"
-  | "minimal";
+  | "minimal"
+  | "modern"
+  | "royal"
+  | "byzantine"
+  | "shogun"
+  | "chinese"
+  | "darkfantasy"
+  | "angel"
+  | "gothic"
+  | "jade-piece"
+  | "ice-piece"
+  | "porcelain"
+  | "holo"
+  | "robotic"
+  | "geometric"
+  | "floral";
 
 export type BackgroundScene =
   | "japanese-garden"
@@ -37,7 +72,22 @@ export type BackgroundScene =
   | "mountains"
   | "ocean"
   | "magic-realm"
-  | "minimal-studio";
+  | "minimal-studio"
+  | "temple"
+  | "library"
+  | "modern-interior"
+  | "dark-hall"
+  | "space-station"
+  | "nebula"
+  | "cyber-street"
+  | "forest"
+  | "underwater"
+  | "ice-cave"
+  | "desert"
+  | "tropics"
+  | "abstract"
+  | "architecture"
+  | "artwork";
 
 export type BoardDef = {
   id: string;
@@ -86,6 +136,17 @@ export type PaletteDef = {
   accent: string;
 };
 
+export type MaterialDef = {
+  id: string;
+  name: string;
+  roughness: number | null;
+  metalness: number | null;
+  opacity: number;
+  emissive: string;
+  clearcoat: number;
+  description: string;
+};
+
 export type ThemeDef = {
   id: string;
   name: string;
@@ -112,6 +173,26 @@ export const boards: BoardDef[] = [
   { id: "cyberpunk", name: "Cyberpunk", category: "Современные", pattern: "cyber", light: "#d5ebe6", dark: "#16343a", frame: "#0c1018", roughness: 0.36, metalness: 0.34, description: "Тёмный металл с бирюзовой сеткой." },
   { id: "neon-grid", name: "Neon Grid", category: "Современные", pattern: "neon", light: "#ece7ff", dark: "#24143d", frame: "#140a24", roughness: 0.3, metalness: 0.22, description: "Неоновая сетка на фиолетовых клетках." },
   { id: "minimal-white", name: "Minimalist White", category: "Современные", pattern: "plain", light: "#f7f7f5", dark: "#8f8f8a", frame: "#5f5f5a", roughness: 0.7, metalness: 0.02, description: "Светлая доска с ясно отделёнными тёмными клетками." },
+  { id: "mahogany", name: "Mahogany", category: "Дерево", pattern: "mahogany", light: "#e2b48a", dark: "#7a3b28", frame: "#4a2218", roughness: 0.48, metalness: 0.05, description: "Красное дерево с плотным коротким волокном." },
+  { id: "bamboo", name: "Bamboo", category: "Дерево", pattern: "bamboo", light: "#efe3b8", dark: "#6d7a38", frame: "#4a5424", roughness: 0.58, metalness: 0.03, description: "Светлые стебли бамбука с поперечными узлами." },
+  { id: "cherry-wood", name: "Cherry Wood", category: "Дерево", pattern: "cherry", light: "#f0d2c4", dark: "#8d4a3c", frame: "#5a2e26", roughness: 0.46, metalness: 0.04, description: "Тёплая вишня с мелкими порами." },
+  { id: "smoked-oak", name: "Smoked Oak", category: "Дерево", pattern: "smoked", light: "#d5c4ae", dark: "#3f3832", frame: "#221e1a", roughness: 0.64, metalness: 0.04, description: "Копчёный дуб с тёмными трещинами волокна." },
+  { id: "green-marble", name: "Green Marble", category: "Камень", pattern: "marble-green", light: "#e4efe4", dark: "#2f6a48", frame: "#1c4030", roughness: 0.26, metalness: 0.06, description: "Зелёный мрамор с молочными прожилками." },
+  { id: "onyx", name: "Onyx", category: "Камень", pattern: "onyx", light: "#e7e1d6", dark: "#2c2a28", frame: "#161412", roughness: 0.18, metalness: 0.12, description: "Оникс с горизонтальными слоями." },
+  { id: "obsidian", name: "Obsidian", category: "Камень", pattern: "obsidian", light: "#d5d0cc", dark: "#1c1a1e", frame: "#0e0c10", roughness: 0.12, metalness: 0.22, description: "Вулканическое стекло с острыми бликами." },
+  { id: "malachite", name: "Malachite", category: "Камень", pattern: "malachite", light: "#dcefe4", dark: "#1f6b4a", frame: "#123828", roughness: 0.3, metalness: 0.08, description: "Малахит с кольцевыми полосами." },
+  { id: "lapis", name: "Lapis Lazuli", category: "Камень", pattern: "lapis", light: "#d9e2f4", dark: "#1d3470", frame: "#101c40", roughness: 0.28, metalness: 0.1, description: "Лазурит с золотыми крапинами." },
+  { id: "amethyst", name: "Amethyst", category: "Камень", pattern: "amethyst", light: "#efe4f6", dark: "#5a3a78", frame: "#342248", roughness: 0.22, metalness: 0.14, description: "Аметист с кристаллическими гранями." },
+  { id: "rose-gold", name: "Rose Gold", category: "Металл", pattern: "rose-gold", light: "#f6e0d8", dark: "#a86a62", frame: "#6a3e3a", roughness: 0.26, metalness: 0.7, description: "Розовое золото с мягким тёплым блеском." },
+  { id: "copper", name: "Copper", category: "Металл", pattern: "copper", light: "#f0d2b4", dark: "#8a4a2c", frame: "#5a2e1a", roughness: 0.34, metalness: 0.66, description: "Медь с пятнами патины." },
+  { id: "brushed-steel", name: "Brushed Steel", category: "Металл", pattern: "steel", light: "#e6eaee", dark: "#4e565c", frame: "#2c3236", roughness: 0.32, metalness: 0.78, description: "Шлифованная сталь с горизонтальным следом." },
+  { id: "antique-brass", name: "Antique Brass", category: "Металл", pattern: "brass", light: "#efe0b4", dark: "#7a6230", frame: "#4a3a1c", roughness: 0.4, metalness: 0.62, description: "Состаренная латунь с тёмными пятнами." },
+  { id: "frosted-glass", name: "Frosted Glass", category: "Стекло", pattern: "frost", light: "#f4f8fa", dark: "#5d7c8a", frame: "#3a5560", roughness: 0.42, metalness: 0.08, description: "Матовое стекло с рассеянным светом." },
+  { id: "sapphire-glass", name: "Sapphire Glass", category: "Стекло", pattern: "sapphire", light: "#dceaf8", dark: "#1e4f86", frame: "#123054", roughness: 0.08, metalness: 0.16, description: "Сапфировое стекло с глубоким синим бликом." },
+  { id: "autumn-leaves", name: "Autumn Leaves", category: "Природа", pattern: "autumn", light: "#f6e2c4", dark: "#8a4a28", frame: "#5a3018", roughness: 0.52, metalness: 0.03, description: "Осенние листья на тёплой земле." },
+  { id: "frozen-lake", name: "Frozen Lake", category: "Природа", pattern: "ice", light: "#e8f4f8", dark: "#3d6d84", frame: "#244858", roughness: 0.16, metalness: 0.1, description: "Лёд с тонкими трещинами." },
+  { id: "forest-moss", name: "Forest Moss", category: "Природа", pattern: "moss", light: "#e4edd8", dark: "#3d5a34", frame: "#243820", roughness: 0.72, metalness: 0.02, description: "Мох и мягкие лесные пятна." },
+  { id: "ancient-rune", name: "Ancient Rune", category: "Фантастика", pattern: "rune", light: "#e6dcc8", dark: "#3e3458", frame: "#241e34", roughness: 0.44, metalness: 0.12, description: "Камень с вырезанными рунами." },
 ];
 
 export const pieceSets: PieceSetDef[] = [
@@ -125,6 +206,21 @@ export const pieceSets: PieceSetDef[] = [
   { id: "cyberpunk", name: "Cyberpunk", category: "Футуристические", silhouette: "cyber", white: "#f4fffc", black: "#3d6568", roughness: 0.24, metalness: 0.55, description: "Шестигранные основания, антенна короля и угловатый конь." },
   { id: "origami", name: "Origami", category: "Художественные", silhouette: "origami", white: "#fbf6ee", black: "#2b2724", roughness: 0.62, metalness: 0.02, description: "Сложенные бумажные грани, фигуры остаются узнаваемыми." },
   { id: "minimalist", name: "Minimalist", category: "Художественные", silhouette: "minimal", white: "#f8f6f2", black: "#222426", roughness: 0.48, metalness: 0.04, description: "Простые цилиндры и сферы с ясным силуэтом каждой фигуры." },
+  { id: "modern-classic", name: "Modern Classic", category: "Классические", silhouette: "modern", white: "#f6f1e8", black: "#24201c", roughness: 0.28, metalness: 0.06, description: "Современная классика с более высокой талией и спокойной короной." },
+  { id: "royal-gold", name: "Royal Gold", category: "Королевские", silhouette: "royal", white: "#f8ebc8", black: "#3a2a16", roughness: 0.24, metalness: 0.42, description: "Высокие королевские фигуры с широкой короной и тяжёлым конём." },
+  { id: "byzantine", name: "Byzantine", category: "Королевские", silhouette: "byzantine", white: "#f4e6c8", black: "#2c241c", roughness: 0.3, metalness: 0.28, description: "Купольные главы, кресты и массивные основания." },
+  { id: "shogun", name: "Shogun", category: "Японские", silhouette: "shogun", white: "#f2e6d0", black: "#1e1814", roughness: 0.36, metalness: 0.16, description: "Шлемы сёгуна, широкие плечи и конь в доспехе." },
+  { id: "chinese-imperial", name: "Chinese Imperial", category: "Японские", silhouette: "chinese", white: "#f6ead2", black: "#2a1c16", roughness: 0.32, metalness: 0.2, description: "Императорские крыши, печати и конь с высокой гривой." },
+  { id: "dark-fantasy", name: "Dark Fantasy", category: "Фэнтези", silhouette: "darkfantasy", white: "#efe6d8", black: "#1c1618", roughness: 0.4, metalness: 0.18, description: "Шипы, рваные короны и хищный конь." },
+  { id: "angel", name: "Angel", category: "Фэнтези", silhouette: "angel", white: "#fffaf2", black: "#2a3140", roughness: 0.26, metalness: 0.1, description: "Крылья, нимбы и светлый вытянутый силуэт." },
+  { id: "gothic", name: "Gothic", category: "Фэнтези", silhouette: "gothic", white: "#f0ebe4", black: "#1a1618", roughness: 0.38, metalness: 0.14, description: "Стрельчатые арки, узкие башни и тёмный конь." },
+  { id: "jade-set", name: "Jade", category: "Материалы", silhouette: "jade-piece", white: "#e7f4ea", black: "#1d3c30", roughness: 0.22, metalness: 0.08, description: "Округлый нефрит с мягкими плечами." },
+  { id: "ice-set", name: "Ice", category: "Материалы", silhouette: "ice-piece", white: "#f4fbff", black: "#243848", roughness: 0.1, metalness: 0.12, description: "Ледяные грани и прозрачный холодный силуэт." },
+  { id: "porcelain", name: "Porcelain", category: "Материалы", silhouette: "porcelain", white: "#fffdf8", black: "#2c3338", roughness: 0.18, metalness: 0.04, description: "Тонкий фарфор с гладкой глазурью." },
+  { id: "holographic", name: "Holographic", category: "Футуристические", silhouette: "holo", white: "#f4fbff", black: "#2a4460", roughness: 0.12, metalness: 0.48, description: "Голографические пластины и световые рёбра." },
+  { id: "robotic", name: "Robotic", category: "Футуристические", silhouette: "robotic", white: "#eef3f6", black: "#243038", roughness: 0.28, metalness: 0.62, description: "Механические суставы, панели и угловатый конь." },
+  { id: "geometric", name: "Geometric", category: "Художественные", silhouette: "geometric", white: "#f7f4ee", black: "#222428", roughness: 0.34, metalness: 0.08, description: "Чистые многогранники с узнаваемыми вершинами." },
+  { id: "floral", name: "Floral", category: "Художественные", silhouette: "floral", white: "#fff8f4", black: "#3a2830", roughness: 0.42, metalness: 0.04, description: "Лепестки, бутоны и мягкий цветочный конь." },
 ];
 
 export const backgrounds: BackgroundDef[] = [
@@ -138,6 +234,36 @@ export const backgrounds: BackgroundDef[] = [
   { id: "ocean", name: "Океан", category: "Природа", scene: "ocean", description: "Горизонт и спокойные волны." },
   { id: "magic-realm", name: "Магический мир", category: "Фантастика", scene: "magic-realm", description: "Светящиеся арки и ночной лес." },
   { id: "minimal-studio", name: "Минималистичная студия", category: "Студия", scene: "minimal-studio", description: "Мягкий светлый фон без лишних деталей." },
+  { id: "temple", name: "Японский храм", category: "Япония", scene: "temple", description: "Красные ворота и тёмная крыша храма." },
+  { id: "library", name: "Королевская библиотека", category: "Интерьер", scene: "library", description: "Высокие шкафы и тёплый свет ламп." },
+  { id: "modern-interior", name: "Современный интерьер", category: "Интерьер", scene: "modern-interior", description: "Светлая гостиная с большими окнами." },
+  { id: "dark-hall", name: "Тёмный зал", category: "Интерьер", scene: "dark-hall", description: "Каменный зал с редкими факелами." },
+  { id: "space-station", name: "Космическая станция", category: "Космос", scene: "space-station", description: "Иллюминаторы и холодный свет панелей." },
+  { id: "nebula", name: "Туманность", category: "Космос", scene: "nebula", description: "Цветные облака газа в глубоком небе." },
+  { id: "cyber-street", name: "Киберпанк-улица", category: "Город", scene: "cyber-street", description: "Мокрый асфальт и неоновые вывески." },
+  { id: "forest", name: "Лес", category: "Природа", scene: "forest", description: "Стволы и зелёный полог листвы." },
+  { id: "underwater", name: "Подводный мир", category: "Природа", scene: "underwater", description: "Синяя глубина, лучи и пузыри." },
+  { id: "ice-cave", name: "Ледяная пещера", category: "Природа", scene: "ice-cave", description: "Голубые своды и холодный лёд." },
+  { id: "desert", name: "Пустыня", category: "Природа", scene: "desert", description: "Дюны и низкое тёплое солнце." },
+  { id: "tropics", name: "Тропический остров", category: "Природа", scene: "tropics", description: "Пальмы, песок и бирюзовая вода." },
+  { id: "abstract", name: "Абстрактное пространство", category: "Студия", scene: "abstract", description: "Мягкие цветовые плоскости без предметов." },
+  { id: "architecture", name: "Архитектурный интерьер", category: "Интерьер", scene: "architecture", description: "Бетон, лестница и высокий проём." },
+  { id: "artwork", name: "Художественная композиция", category: "Студия", scene: "artwork", description: "Крупные мазки и спокойная рама." },
+];
+
+export const materials: MaterialDef[] = [
+  { id: "auto", name: "Как у предмета", roughness: null, metalness: null, opacity: 1, emissive: "#000000", clearcoat: 0.35, description: "Материал берётся у выбранной доски или комплекта." },
+  { id: "matte", name: "Матовый", roughness: 0.82, metalness: 0.02, opacity: 1, emissive: "#000000", clearcoat: 0.05, description: "Мягкая поверхность без резкого блика." },
+  { id: "glossy", name: "Глянцевый", roughness: 0.16, metalness: 0.08, opacity: 1, emissive: "#000000", clearcoat: 0.85, description: "Гладкий блеск и ясный отражённый свет." },
+  { id: "metallic", name: "Металлический", roughness: 0.24, metalness: 0.86, opacity: 1, emissive: "#000000", clearcoat: 0.4, description: "Плотный металлический отклик." },
+  { id: "translucent", name: "Полупрозрачный", roughness: 0.28, metalness: 0.04, opacity: 0.72, emissive: "#000000", clearcoat: 0.3, description: "Сквозь фигуры и клетки слегка виден фон." },
+  { id: "glass-material", name: "Стеклянный", roughness: 0.06, metalness: 0.08, opacity: 0.62, emissive: "#000000", clearcoat: 1, description: "Холодное стекло с сильным бликом." },
+  { id: "crystal-material", name: "Кристаллический", roughness: 0.1, metalness: 0.16, opacity: 0.8, emissive: "#000000", clearcoat: 0.9, description: "Гранёный кристалл с жёстким светом." },
+  { id: "pearl", name: "Перламутровый", roughness: 0.22, metalness: 0.18, opacity: 1, emissive: "#000000", clearcoat: 0.7, description: "Мягкий перламутровый перелив." },
+  { id: "wood-material", name: "Деревянный", roughness: 0.64, metalness: 0.03, opacity: 1, emissive: "#000000", clearcoat: 0.18, description: "Тёплая древесная поверхность." },
+  { id: "stone-material", name: "Каменный", roughness: 0.48, metalness: 0.06, opacity: 1, emissive: "#000000", clearcoat: 0.12, description: "Плотный камень с спокойным блеском." },
+  { id: "glowing", name: "Светящийся", roughness: 0.3, metalness: 0.1, opacity: 1, emissive: "#6d5cff", clearcoat: 0.25, description: "Мягкое внутреннее свечение." },
+  { id: "holographic-material", name: "Голографический", roughness: 0.14, metalness: 0.55, opacity: 0.86, emissive: "#3ec8ff", clearcoat: 0.8, description: "Холодный голографический отблеск." },
 ];
 
 export const palettes: PaletteDef[] = [
@@ -191,4 +317,8 @@ export function paletteById(id: string) {
 
 export function themeById(id: string) {
   return themes.find((item) => item.id === id) ?? null;
+}
+
+export function materialById(id: string) {
+  return materials.find((item) => item.id === id) ?? materials[0];
 }

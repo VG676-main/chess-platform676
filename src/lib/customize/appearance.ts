@@ -1,6 +1,7 @@
 import {
   backgroundById,
   boardById,
+  materialById,
   paletteById,
   pieceSetById,
   themeById,
@@ -29,6 +30,8 @@ export type Appearance = {
   pieceSetId: string;
   backgroundId: string;
   paletteId: string | null;
+  boardMaterialId: string;
+  pieceMaterialId: string;
   colors: AppearanceColors;
   customBackground: string | null;
   updatedAt: string;
@@ -52,6 +55,8 @@ export function defaultAppearance(): Appearance {
     pieceSetId: pieces.id,
     backgroundId: "minimal-studio",
     paletteId: null,
+    boardMaterialId: "auto",
+    pieceMaterialId: "auto",
     colors: {
       light: board.light,
       dark: board.dark,
@@ -100,6 +105,8 @@ export function parseAppearance(value: unknown): Appearance {
     pieceSetId: pieces.id,
     backgroundId: background.id,
     paletteId: typeof raw.paletteId === "string" && paletteById(raw.paletteId) ? raw.paletteId : null,
+    boardMaterialId: typeof raw.boardMaterialId === "string" ? materialById(raw.boardMaterialId).id : "auto",
+    pieceMaterialId: typeof raw.pieceMaterialId === "string" ? materialById(raw.pieceMaterialId).id : "auto",
     colors: {
       light: migrated.light,
       dark: migrated.dark,
@@ -135,6 +142,8 @@ export function appearanceFromTheme(themeId: string): Appearance {
     pieceSetId: pieces.id,
     backgroundId: theme.backgroundId,
     paletteId: palette?.id ?? null,
+    boardMaterialId: "auto",
+    pieceMaterialId: "auto",
     colors: palette ? colorsFromPalette(palette) : base.colors,
     customBackground: null,
     updatedAt: new Date().toISOString(),
