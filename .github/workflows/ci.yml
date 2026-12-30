@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, develop]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: kaissa
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/kaissa
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npm run db:setup
+      - run: npm test
+      - run: npm run lint
+      - run: npx tsc --noEmit
+      - run: npm audit --audit-level=critical
+      - run: npm audit --audit-level=high || true
+      - run: npm run build
+      - run: npm start &
+      - run: node -e "const start=Date.now(); (async()=>{ while (Date.now()-start<60000) { try { const r=await fetch('http://127.0.0.1:3000'); if (r.ok) process.exit(0);} catch {} await new Promise(r=>setTimeout(r,500)); } process.exit(1); })()"
+      - run: npm run test:e2e

@@ -1,0 +1,2 @@
+ALTER TABLE accounts ADD COLUMN IF NOT EXISTS appearance_json TEXT;
+ALTER TABLE accounts ADD COLUMN IF NOT EXISTS appearance_updated_at TIMESTAMPTZ;

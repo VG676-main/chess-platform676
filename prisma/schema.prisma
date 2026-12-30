@@ -1,0 +1,395 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Account {
+  id                 String    @id
+  email              String
+  emailNormalized    String    @unique @map("email_normalized")
+  nickname           String
+  nicknameNormalized String    @unique @map("nickname_normalized")
+  passwordHash       String    @map("password_hash")
+  emailVerifiedAt    DateTime? @map("email_verified_at")
+  bio                String    @default("")
+  rating             Int       @default(1200)
+  maxRating          Int       @default(1200) @map("max_rating")
+  avatarBytes        Bytes?    @map("avatar_bytes")
+  avatarMime         String?   @map("avatar_mime")
+  profileVisibility  String    @default("public") @map("profile_visibility")
+  showStats          Boolean   @default(true) @map("show_stats")
+  showBio            Boolean   @default(true) @map("show_bio")
+  showRatingHistory  Boolean   @default(true) @map("show_rating_history")
+  showGameHistory    Boolean   @default(true) @map("show_game_history")
+  appearanceJson     String?   @map("appearance_json")
+  appearanceUpdatedAt DateTime? @map("appearance_updated_at")
+  collectionsJson    String?   @map("collections_json")
+  presetsJson        String?   @map("presets_json")
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+  sessions           Session[]
+  tokens             AuthToken[]
+  whiteGames         Game[]    @relation("WhiteGames")
+  blackGames         Game[]    @relation("BlackGames")
+  createdMatches     Match[]   @relation("CreatedMatches")
+  opponentMatches    Match[]   @relation("OpponentMatches")
+  whiteMatches       Match[]   @relation("WhiteMatches")
+  blackMatches       Match[]   @relation("BlackMatches")
+  notifications      Notification[]
+  ratingHistory      RatingPoint[]
+  achievements       AccountAchievement[]
+  adaptiveElo        Int       @default(1000) @map("adaptive_elo")
+  adaptiveEnabled    Boolean   @default(true) @map("adaptive_enabled")
+  botDialogues       Boolean   @default(true) @map("bot_dialogues")
+  botGames           BotGame[]
+  botSeries          BotSeries[]
+  botTournaments     BotTournament[]
+  gameHistory        GameHistory[]
+  puzzleProgress     PuzzleProgress[]
+  puzzleDaily        PuzzleDaily[]
+  openingBook        OpeningBook[]
+  trainingProgress   TrainingProgress[]
+
+  @@map("accounts")
+}
+
+model Session {
+  id        String   @id
+  accountId String   @map("account_id")
+  tokenHash String   @unique @map("token_hash")
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@index([accountId])
+  @@map("sessions")
+}
+
+model AuthToken {
+  id        String    @id
+  accountId String    @map("account_id")
+  purpose   String
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at")
+  usedAt    DateTime? @map("used_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+  account   Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@index([accountId])
+  @@map("auth_tokens")
+}
+
+model LoginAttempt {
+  id              String   @id
+  emailNormalized String   @map("email_normalized")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  @@index([emailNormalized, createdAt])
+  @@map("login_attempts")
+}
+
+model Game {
+  id               String   @id
+  whiteId          String   @map("white_id")
+  blackId          String   @map("black_id")
+  result           String
+  timeControl      String   @map("time_control")
+  whiteRatingAfter Int?     @map("white_rating_after")
+  blackRatingAfter Int?     @map("black_rating_after")
+  playedAt         DateTime @default(now()) @map("played_at")
+  white            Account  @relation("WhiteGames", fields: [whiteId], references: [id])
+  black            Account  @relation("BlackGames", fields: [blackId], references: [id])
+
+  @@index([whiteId])
+  @@index([blackId])
+  @@map("games")
+}
+
+model RatingPoint {
+  id         String   @id
+  accountId  String   @map("account_id")
+  rating     Int
+  recordedAt DateTime @default(now()) @map("recorded_at")
+  gameId     String?  @map("game_id")
+  account    Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@index([accountId, recordedAt])
+  @@map("rating_points")
+}
+
+model AccountAchievement {
+  accountId     String   @map("account_id")
+  achievementId String   @map("achievement_id")
+  earnedAt      DateTime @default(now()) @map("earned_at")
+  account       Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@id([accountId, achievementId])
+  @@map("account_achievements")
+}
+
+model Match {
+  id               String    @id
+  inviteToken      String    @unique @map("invite_token")
+  creatorId        String    @map("creator_id")
+  opponentId       String?   @map("opponent_id")
+  creatorColor     String    @map("creator_color")
+  whiteId          String?   @map("white_id")
+  blackId          String?   @map("black_id")
+  status           String
+  fen              String
+  version          Int       @default(0)
+  responseDays     Int?      @map("response_days")
+  turnDeadlineAt   DateTime? @map("turn_deadline_at")
+  drawOfferedBy    String?   @map("draw_offered_by")
+  result           String?
+  endReason        String?   @map("end_reason")
+  rematchOf        String?   @map("rematch_of")
+  rematchOfferedBy String?   @map("rematch_offered_by")
+  rematchMatchId   String?   @map("rematch_match_id")
+  recordedGameId   String?   @map("recorded_game_id")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  startedAt        DateTime? @map("started_at")
+  whiteRatingStart Int?      @map("white_rating_start")
+  blackRatingStart Int?      @map("black_rating_start")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+  finishedAt       DateTime? @map("finished_at")
+  lastMoveAt       DateTime? @map("last_move_at")
+  creator          Account   @relation("CreatedMatches", fields: [creatorId], references: [id])
+  opponent         Account?  @relation("OpponentMatches", fields: [opponentId], references: [id])
+  white            Account?  @relation("WhiteMatches", fields: [whiteId], references: [id])
+  black            Account?  @relation("BlackMatches", fields: [blackId], references: [id])
+  moves            MatchMove[]
+  notifications    Notification[]
+
+  @@index([creatorId, status])
+  @@index([opponentId, status])
+  @@map("matches")
+}
+
+model MatchMove {
+  id           String   @id
+  matchId      String   @map("match_id")
+  ply          Int
+  clientMoveId String   @map("client_move_id")
+  san          String
+  fromSquare   String   @map("from_square")
+  toSquare     String   @map("to_square")
+  promotion    String?
+  fenAfter     String   @map("fen_after")
+  playedBy     String   @map("played_by")
+  createdAt    DateTime @default(now()) @map("created_at")
+  match        Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@unique([matchId, ply])
+  @@unique([matchId, clientMoveId])
+  @@map("match_moves")
+}
+
+model Notification {
+  id        String    @id
+  accountId String    @map("account_id")
+  matchId   String?   @map("match_id")
+  kind      String
+  body      String
+  readAt    DateTime? @map("read_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+  account   Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  match     Match?    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@index([accountId, createdAt])
+  @@map("notifications")
+}
+
+model BotSeries {
+  id         String    @id
+  accountId  String    @map("account_id")
+  characterId String   @map("character_id")
+  targetElo  Int       @map("target_elo")
+  targetWins Int       @map("target_wins")
+  userWins   Int       @default(0) @map("user_wins")
+  botWins    Int       @default(0) @map("bot_wins")
+  draws      Int       @default(0)
+  status     String
+  createdAt  DateTime  @default(now()) @map("created_at")
+  finishedAt DateTime? @map("finished_at")
+  account    Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  games      BotGame[]
+
+  @@index([accountId, status])
+  @@map("bot_series")
+}
+
+model BotTournament {
+  id         String    @id
+  accountId  String    @map("account_id")
+  level      String
+  stageIndex Int       @default(0) @map("stage_index")
+  stageWins  Int       @default(0) @map("stage_wins")
+  status     String
+  createdAt  DateTime  @default(now()) @map("created_at")
+  finishedAt DateTime? @map("finished_at")
+  account    Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  games      BotGame[]
+
+  @@index([accountId, status])
+  @@map("bot_tournaments")
+}
+
+model BotGame {
+  id             String    @id
+  accountId      String    @map("account_id")
+  characterId    String    @map("character_id")
+  botName        String    @map("bot_name")
+  botElo         Int       @map("bot_elo")
+  targetElo      Int       @map("target_elo")
+  archetype      String
+  mode           String
+  playerColor    String    @map("player_color")
+  startFen       String    @map("start_fen")
+  fen            String
+  status         String
+  result         String?
+  endReason      String?   @map("end_reason")
+  version        Int       @default(0)
+  clockId        String    @map("clock_id")
+  whiteMs        Int?      @map("white_ms")
+  blackMs        Int?      @map("black_ms")
+  incrementMs    Int       @default(0) @map("increment_ms")
+  turnStartedAt  DateTime? @map("turn_started_at")
+  drawOfferedBy  String?   @map("draw_offered_by")
+  greeting       String?
+  reaction       String?
+  seriesId       String?   @map("series_id")
+  tournamentId   String?   @map("tournament_id")
+  clientMoveIds  String    @default("[]") @map("client_move_ids")
+  playerRatingStart Int?   @map("player_rating_start")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  finishedAt     DateTime? @map("finished_at")
+  account        Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  series         BotSeries? @relation(fields: [seriesId], references: [id], onDelete: SetNull)
+  tournament     BotTournament? @relation(fields: [tournamentId], references: [id], onDelete: SetNull)
+  moves          BotGameMove[]
+
+  @@index([accountId, status])
+  @@index([accountId, characterId])
+  @@map("bot_games")
+}
+
+model BotGameMove {
+  id         String   @id
+  gameId     String   @map("game_id")
+  ply        Int
+  san        String
+  uci        String
+  playedBy   String   @map("played_by")
+  createdAt  DateTime @default(now()) @map("created_at")
+  game       BotGame  @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@unique([gameId, ply])
+  @@map("bot_game_moves")
+}
+
+model GameHistory {
+  id           String   @id
+  accountId    String   @map("account_id")
+  source       String
+  sourceId     String   @map("source_id")
+  whiteName    String   @map("white_name")
+  blackName    String   @map("black_name")
+  whiteAvatar  String?  @map("white_avatar")
+  blackAvatar  String?  @map("black_avatar")
+  whiteRating  Int?     @map("white_rating")
+  blackRating  Int?     @map("black_rating")
+  playerColor  String   @map("player_color")
+  opponentName String   @map("opponent_name")
+  startedAt    DateTime @map("started_at")
+  finishedAt   DateTime @map("finished_at")
+  result       String
+  outcome      String
+  endReason    String?  @map("end_reason")
+  moveCount    Int      @map("move_count")
+  startFen     String   @map("start_fen")
+  finalFen     String   @map("final_fen")
+  movesJson    String   @map("moves_json")
+  pgn          String
+  analysisJson String?  @map("analysis_json")
+  analysisLevel String? @map("analysis_level")
+  analysisUpdatedAt DateTime? @map("analysis_updated_at")
+  account      Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@unique([accountId, source, sourceId])
+  @@index([accountId, finishedAt])
+  @@map("game_history")
+}
+
+model PuzzleProgress {
+  id         String    @id
+  accountId  String    @map("account_id")
+  puzzleId   String    @map("puzzle_id")
+  solved     Boolean   @default(false)
+  failed     Boolean   @default(false)
+  attempts   Int       @default(0)
+  bestTimeMs Int?      @map("best_time_ms")
+  lastMode   String    @default("untimed") @map("last_mode")
+  updatedAt  DateTime  @default(now()) @map("updated_at")
+  solvedAt   DateTime? @map("solved_at")
+  account    Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@unique([accountId, puzzleId])
+  @@index([accountId, updatedAt])
+  @@map("puzzle_progress")
+}
+
+model PuzzleDaily {
+  accountId String    @map("account_id")
+  day       String
+  puzzleId  String    @map("puzzle_id")
+  solved    Boolean   @default(false)
+  attempts  Int       @default(0)
+  timeMs    Int?      @map("time_ms")
+  mode      String    @default("untimed")
+  solvedAt  DateTime? @map("solved_at")
+  account   Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@id([accountId, day])
+  @@map("puzzle_daily")
+}
+
+model OpeningBook {
+  accountId String   @map("account_id")
+  lineId    String   @map("line_id")
+  note      String   @default("")
+  favorite  Boolean  @default(true)
+  updatedAt DateTime @default(now()) @map("updated_at")
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@id([accountId, lineId])
+  @@map("opening_book")
+}
+
+model TrainingProgress {
+  accountId String   @map("account_id")
+  kind      String
+  itemId    String   @map("item_id")
+  solved    Boolean  @default(false)
+  attempts  Int      @default(0)
+  updatedAt DateTime @default(now()) @map("updated_at")
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@id([accountId, kind, itemId])
+  @@map("training_progress")
+}
+
+model EmailOutbox {
+  id        String   @id
+  recipient String
+  subject   String
+  body      String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("email_outbox")
+}

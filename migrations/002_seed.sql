@@ -1,0 +1,2 @@
+-- Demo players and games are intentionally not seeded.
+-- Accounts are created only through registration.

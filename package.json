@@ -1,0 +1,43 @@
+{
+  "name": "kaissa",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "prisma generate && next build",
+    "start": "next start",
+    "lint": "eslint",
+    "test": "tsx --test src/lib/chess/rules.test.ts src/lib/chess/board-view.test.ts src/lib/customize/appearance.test.ts src/lib/analysis/classify.test.ts src/lib/analysis/explain.test.ts src/lib/matches/deadline.test.ts src/server/matches.test.ts src/lib/bots/bots.test.ts src/server/bots/choose.test.ts src/server/analysis/run.test.ts src/lib/history/history.test.ts src/server/history.test.ts src/lib/puzzles/puzzles.test.ts src/lib/openings/openings.test.ts src/lib/coach/coach.test.ts",
+    "postinstall": "prisma generate",
+    "db:setup": "tsx prisma/seed.ts",
+    "db:backup": "node scripts/backup-db.mjs",
+    "db:restore-check": "node scripts/restore-check.mjs",
+    "test:e2e": "node scripts/e2e-smoke.mjs"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "chess.js": "^1.4.0",
+    "dotenv": "^18.0.10",
+    "next": "16.5.3",
+    "pg": "^8.23.1",
+    "prisma": "^7.10.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "stockfish": "^19.0.2",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^20",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/three": "^0.188.0",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.3",
+    "tailwindcss": "4.3.3",
+    "tsx": "^4.23.16",
+    "typescript": "^5"
+  }
+}
