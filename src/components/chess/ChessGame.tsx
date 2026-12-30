@@ -12,6 +12,7 @@ import dynamic from "next/dynamic";
 import type { Color, Move, PieceSymbol, Square } from "chess.js";
 import { useAppearance } from "@/components/customize/AppearanceProvider";
 import { PieceMark } from "@/components/customize/PieceMark";
+import { BoardEffects } from "@/components/chess/BoardEffects";
 import { Card } from "@/components/ui/Card";
 import { boardById, pieceSetById } from "@/lib/customize/catalog";
 import { boardTextureUrl } from "@/lib/customize/textures";
@@ -246,6 +247,12 @@ export function ChessGame({
     !submitting &&
     (!playerColor || view.turn === playerColor);
   const lastMove = view.history.at(-1);
+  const captureSquare = lastMove?.captured
+    ? lastMove.flags.includes("e")
+      ? (`${lastMove.to[0]}${lastMove.from[1]}` as Square)
+      : lastMove.to
+    : null;
+  const mate = view.outcome.kind === "checkmate";
 
   const squares = useMemo(() => {
     const ranks =
@@ -606,7 +613,13 @@ export function ChessGame({
                   return (
                     <span
                       key={token.id}
-                      className="piece-token absolute grid place-items-center text-[clamp(1.4rem,4.6vw,2.35rem)] leading-none"
+                      className={`piece-token absolute grid place-items-center text-[clamp(1.4rem,4.6vw,2.35rem)] leading-none ${
+                        appearance.moveEffectId === "landing" &&
+                        appearance.effectIntensity > 0 &&
+                        lastMove?.to === token.square
+                          ? "piece-land"
+                          : ""
+                      }`}
                       style={{
                         width: "12.5%",
                         height: "12.5%",
@@ -615,7 +628,9 @@ export function ChessGame({
                         opacity: hidden ? 0 : 1,
                         color: token.color === "w" ? appearance.colors.whitePiece : appearance.colors.blackPiece,
                         transition:
-                          "left 180ms cubic-bezier(0.2, 0.8, 0.2, 1), top 180ms cubic-bezier(0.2, 0.8, 0.2, 1)",
+                          appearance.moveEffectId === "none" || appearance.effectIntensity === 0
+                            ? "none"
+                            : "left 180ms cubic-bezier(0.2, 0.8, 0.2, 1), top 180ms cubic-bezier(0.2, 0.8, 0.2, 1)",
                       }}
                     >
                       <PieceMark
@@ -645,6 +660,21 @@ export function ChessGame({
                   </span>
                 ) : null}
               </div>
+              <BoardEffects
+                orientation={orientation}
+                lastMove={lastMove ? { from: lastMove.from, to: lastMove.to } : null}
+                captureSquare={captureSquare}
+                checkSquare={finished ? null : view.checkKing}
+                mate={mate}
+                mateLabel={statusText(view.outcome, claimedDraw)}
+                moveEffectId={appearance.moveEffectId}
+                captureEffectId={appearance.captureEffectId}
+                checkEffectId={appearance.checkEffectId}
+                mateEffectId={appearance.mateEffectId}
+                environmentEffectId={appearance.environmentEffectId}
+                intensity={appearance.effectIntensity}
+                accent={appearance.colors.accent}
+              />
             </div>
             ) : (
               <Board3D
@@ -652,7 +682,10 @@ export function ChessGame({
                 selected={selected}
                 targets={targets}
                 lastMove={lastMove ? { from: lastMove.from, to: lastMove.to } : null}
-                checkSquare={view.checkKing}
+                captureSquare={captureSquare}
+                checkSquare={finished ? null : view.checkKing}
+                mate={mate}
+                mateLabel={statusText(view.outcome, claimedDraw)}
                 orientation={orientation}
                 mode={mode === "hybrid" ? "hybrid" : "3d"}
                 canPick={(square) => {

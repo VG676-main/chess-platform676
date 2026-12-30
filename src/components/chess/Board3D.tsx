@@ -38,6 +38,7 @@ import {
 } from "@/lib/chess/board-view";
 import { createPieceKit, createPieceMesh } from "@/components/chess/piece-models";
 import { useAppearance } from "@/components/customize/AppearanceProvider";
+import { BoardEffects } from "@/components/chess/BoardEffects";
 import { boardById, materialById, pieceSetById } from "@/lib/customize/catalog";
 import { boardTextureUrl } from "@/lib/customize/textures";
 import { TextureLoader } from "three";
@@ -54,7 +55,10 @@ type Board3DProps = {
   selected: Square | null;
   targets: Square[];
   lastMove: { from: Square; to: Square } | null;
+  captureSquare: Square | null;
   checkSquare: Square | null;
+  mate: boolean;
+  mateLabel: string;
   orientation: BoardOrientation;
   mode: Extract<BoardMode, "3d" | "hybrid">;
   canPick: (square: Square) => boolean;
@@ -107,7 +111,10 @@ export function Board3D({
   selected,
   targets,
   lastMove,
+  captureSquare,
   checkSquare,
+  mate,
+  mateLabel,
   orientation,
   mode,
   canPick,
@@ -159,11 +166,17 @@ export function Board3D({
     scene.background = new ThreeColor("#efe6d6");
 
     const camera = new PerspectiveCamera(36, 1, 0.1, 60);
-    const renderer = new WebGLRenderer({
-      antialias: !mobile,
-      alpha: false,
-      powerPreference: "high-performance",
-    });
+    let renderer: WebGLRenderer;
+    try {
+      renderer = new WebGLRenderer({
+        antialias: !mobile,
+        alpha: false,
+        powerPreference: "high-performance",
+      });
+    } catch {
+      host.textContent = "Объёмная доска недоступна в этом браузере. Переключитесь на 2D.";
+      return;
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 1.5));
     renderer.outputColorSpace = SRGBColorSpace;
     renderer.toneMapping = ACESFilmicToneMapping;
@@ -807,7 +820,24 @@ export function Board3D({
 
   return (
     <div className="grid gap-2">
-      <div ref={hostRef} className="aspect-square w-full overflow-hidden rounded-[16px] bg-[#efe6d6]" />
+      <div className="relative">
+        <div ref={hostRef} className="aspect-square w-full overflow-hidden rounded-[16px] bg-[#efe6d6]" />
+        <BoardEffects
+          orientation={orientation}
+          lastMove={lastMove}
+          captureSquare={captureSquare}
+          checkSquare={checkSquare}
+          mate={mate}
+          mateLabel={mateLabel}
+          moveEffectId={appearance.moveEffectId}
+          captureEffectId={appearance.captureEffectId}
+          checkEffectId={appearance.checkEffectId}
+          mateEffectId={appearance.mateEffectId}
+          environmentEffectId={appearance.environmentEffectId}
+          intensity={appearance.effectIntensity}
+          accent={appearance.colors.accent}
+        />
+      </div>
       <div className="flex flex-wrap gap-2">
         {mode === "3d" ? (
           <>

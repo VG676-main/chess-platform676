@@ -339,6 +339,213 @@ function paint(pattern: BoardPattern, base: string, seed: number, size: number) 
     }
   }
 
+  if (pattern === "rosewood" || pattern === "sandal" || pattern === "luxury-walnut") {
+    const lines = pattern === "luxury-walnut" ? 8 : 16;
+    for (let index = 0; index < lines; index += 1) {
+      const y = (index / lines) * size + hash(seed + index) * 5;
+      ctx.strokeStyle =
+        pattern === "rosewood"
+          ? "rgba(120,40,52,0.22)"
+          : pattern === "sandal"
+            ? "rgba(140,90,40,0.16)"
+            : "rgba(40,18,10,0.28)";
+      ctx.lineWidth = pattern === "luxury-walnut" ? 3.2 : 1.3;
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      for (let x = 0; x <= size; x += 8) {
+        ctx.lineTo(x, y + Math.sin((x + seed) * (pattern === "luxury-walnut" ? 0.05 : 0.09)) * 4);
+      }
+      ctx.stroke();
+    }
+  }
+
+  if (pattern === "olive" || pattern === "maple") {
+    for (let index = 0; index < 18; index += 1) {
+      const x = hash(seed + index) * size;
+      const y = hash(seed + index * 3) * size;
+      ctx.strokeStyle = pattern === "olive" ? "rgba(70,60,24,0.28)" : "rgba(120,80,40,0.22)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.ellipse(x, y, pattern === "maple" ? 5 : 9, pattern === "maple" ? 3 : 5, hash(seed + index), 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  }
+
+  if (pattern === "marble-pink" || pattern === "marble-blue" || pattern === "marble-red") {
+    ctx.strokeStyle =
+      pattern === "marble-pink" ? "rgba(160,70,90,0.34)" : pattern === "marble-blue" ? "rgba(40,80,130,0.34)" : "rgba(120,30,30,0.36)";
+    ctx.lineWidth = 1.6;
+    for (let index = 0; index < 6; index += 1) {
+      ctx.beginPath();
+      let x = hash(seed + index) * size;
+      let y = 0;
+      ctx.moveTo(x, y);
+      while (y < size) {
+        x += (hash(seed + index + y) - 0.45) * 16;
+        y += 10;
+        ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+  }
+
+  if (pattern === "granite") {
+    for (let index = 0; index < 80; index += 1) {
+      ctx.fillStyle = hash(seed + index) > 0.5 ? "rgba(255,255,255,0.28)" : "rgba(20,20,24,0.28)";
+      ctx.fillRect(hash(seed + index * 2) * size, hash(seed + index * 5) * size, 2, 2);
+    }
+  }
+
+  if (pattern === "travertine") {
+    for (let index = 0; index < 10; index += 1) {
+      const y = index * (size / 10) + hash(seed + index) * 4;
+      ctx.fillStyle = "rgba(120,90,50,0.16)";
+      ctx.fillRect(0, y, size, 3);
+      for (let hole = 0; hole < 6; hole += 1) {
+        ctx.beginPath();
+        ctx.arc(hash(seed + index + hole) * size, y + 1, 1.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+
+  if (pattern === "rose-quartz" || pattern === "crystal-board") {
+    ctx.strokeStyle = pattern === "rose-quartz" ? "rgba(180,90,120,0.28)" : "rgba(255,255,255,0.45)";
+    ctx.lineWidth = 1.2;
+    for (let index = 0; index < 7; index += 1) {
+      const x = hash(seed + index) * size;
+      const y = hash(seed + index * 4) * size;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + 16, y + 8);
+      ctx.lineTo(x + 6, y + 22);
+      ctx.closePath();
+      ctx.stroke();
+    }
+  }
+
+  if (pattern === "silver" || pattern === "bronze" || pattern === "chrome") {
+    for (let x = 0; x < size; x += pattern === "chrome" ? 5 : 3) {
+      ctx.strokeStyle =
+        pattern === "bronze" ? "rgba(90,50,16,0.2)" : pattern === "chrome" ? "rgba(255,255,255,0.35)" : "rgba(40,48,54,0.18)";
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x + (pattern === "chrome" ? 18 : 0), size);
+      ctx.stroke();
+    }
+    if (pattern === "chrome") {
+      ctx.fillStyle = "rgba(255,255,255,0.22)";
+      ctx.beginPath();
+      ctx.ellipse(size * 0.35, size * 0.3, 18, 8, -0.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  if (pattern === "emerald-glass" || pattern === "ruby-glass") {
+    ctx.strokeStyle = pattern === "emerald-glass" ? "rgba(255,255,255,0.35)" : "rgba(255,220,220,0.32)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(8, size - 10);
+    ctx.lineTo(size * 0.55, 12);
+    ctx.stroke();
+    ctx.fillStyle = pattern === "emerald-glass" ? "rgba(40,160,110,0.16)" : "rgba(180,30,50,0.16)";
+    ctx.fillRect(0, 0, size, size);
+  }
+
+  if (pattern === "coral") {
+    for (let index = 0; index < 9; index += 1) {
+      const x = 10 + hash(seed + index) * (size - 20);
+      const y = 12 + hash(seed + index * 2) * (size - 24);
+      ctx.strokeStyle = "rgba(180,60,50,0.4)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x, y + 14);
+      ctx.lineTo(x, y);
+      ctx.lineTo(x - 6, y - 6);
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + 7, y - 5);
+      ctx.stroke();
+    }
+  }
+
+  if (pattern === "snow") {
+    for (let index = 0; index < 22; index += 1) {
+      ctx.fillStyle = "rgba(255,255,255,0.7)";
+      ctx.beginPath();
+      ctx.arc(hash(seed + index) * size, hash(seed + index * 3) * size, 1.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  if (pattern === "sand") {
+    ctx.strokeStyle = "rgba(140,90,30,0.22)";
+    for (let index = 0; index < 8; index += 1) {
+      const y = 8 + index * 14;
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      for (let x = 0; x <= size; x += 8) ctx.lineTo(x, y + Math.sin((x + seed) * 0.12) * 3);
+      ctx.stroke();
+    }
+  }
+
+  if (pattern === "nebula-board") {
+    for (let index = 0; index < 5; index += 1) {
+      ctx.fillStyle = index % 2 ? "rgba(180,120,255,0.18)" : "rgba(80,160,255,0.16)";
+      ctx.beginPath();
+      ctx.ellipse(hash(seed + index) * size, hash(seed + index * 2) * size, 22, 12, hash(seed), 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  if (pattern === "infernal") {
+    ctx.strokeStyle = "rgba(255,120,40,0.45)";
+    ctx.lineWidth = 1.5;
+    for (let index = 0; index < 5; index += 1) {
+      ctx.beginPath();
+      let x = hash(seed + index) * size;
+      let y = size;
+      ctx.moveTo(x, y);
+      while (y > 0) {
+        x += (hash(seed + y + index) - 0.5) * 14;
+        y -= 12;
+        ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+  }
+
+  if (pattern === "celestial") {
+    ctx.fillStyle = "rgba(255,244,210,0.8)";
+    const points: Array<[number, number]> = [];
+    for (let index = 0; index < 7; index += 1) {
+      const point: [number, number] = [10 + hash(seed + index) * (size - 20), 10 + hash(seed + index * 4) * (size - 20)];
+      points.push(point);
+      ctx.beginPath();
+      ctx.arc(point[0], point[1], 1.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.strokeStyle = "rgba(255,244,210,0.35)";
+    ctx.beginPath();
+    points.forEach((point, index) => (index ? ctx.lineTo(point[0], point[1]) : ctx.moveTo(point[0], point[1])));
+    ctx.stroke();
+  }
+
+  if (pattern === "plain-black") {
+    ctx.fillStyle = "rgba(255,255,255,0.03)";
+    ctx.fillRect(0, 0, size, size);
+  }
+
+  if (pattern === "matrix") {
+    ctx.fillStyle = "rgba(80,255,140,0.35)";
+    ctx.font = "10px monospace";
+    for (let col = 0; col < 6; col += 1) {
+      for (let row = 0; row < 8; row += 1) {
+        const glyph = hash(seed + col * 9 + row) > 0.5 ? "1" : "0";
+        ctx.fillText(glyph, 6 + col * 20, 14 + row * 14);
+      }
+    }
+  }
+
   return canvas.toDataURL("image/png");
 }
 

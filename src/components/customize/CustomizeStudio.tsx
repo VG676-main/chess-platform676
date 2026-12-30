@@ -3,6 +3,7 @@
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { persistAppearance, useAppearance } from "@/components/customize/AppearanceProvider";
 import { PieceMark } from "@/components/customize/PieceMark";
+import { BoardEffects } from "@/components/chess/BoardEffects";
 import {
   appearanceFromTheme,
   colorsFromPalette,
@@ -15,6 +16,7 @@ import {
   backgrounds,
   boardById,
   boards,
+  effects,
   materialById,
   materials,
   palettes,
@@ -81,7 +83,8 @@ export function CustomizeStudio() {
           backgroundColor: appearance.colors.background,
         }}
       >
-        <div className="mx-auto grid max-w-[520px] grid-cols-8 overflow-hidden rounded-[18px] border border-black/10">
+        <div className="relative mx-auto max-w-[520px]">
+        <div className="grid grid-cols-8 overflow-hidden rounded-[18px] border border-black/10">
           {Array.from({ length: 64 }, (_, index) => {
             const file = index % 8;
             const rank = 8 - Math.floor(index / 8);
@@ -113,6 +116,22 @@ export function CustomizeStudio() {
               </div>
             );
           })}
+        </div>
+        <BoardEffects
+          orientation="white"
+          lastMove={null}
+          captureSquare={null}
+          checkSquare="e8"
+          mate={false}
+          mateLabel=""
+          moveEffectId={appearance.moveEffectId}
+          captureEffectId={appearance.captureEffectId}
+          checkEffectId={appearance.checkEffectId}
+          mateEffectId={appearance.mateEffectId}
+          environmentEffectId={appearance.environmentEffectId}
+          intensity={appearance.effectIntensity}
+          accent={appearance.colors.accent}
+        />
         </div>
         <p className="mt-3 mb-16 inline-block rounded-full bg-[var(--paper)] px-3 py-1 text-sm text-[var(--ink)] md:mb-0">
           {board.name} · {pieces.name} · {backgroundById(appearance.backgroundId).name} · {materialById(appearance.boardMaterialId).name}
@@ -250,6 +269,49 @@ export function CustomizeStudio() {
               </button>
             ))}
           </div>
+        </section>
+
+        <section className="card p-4">
+          <h2 className="display text-2xl">Эффекты</h2>
+          <label className="field mt-3">
+            <span>Сила эффектов: {appearance.effectIntensity}</span>
+            <input
+              type="range"
+              min={0}
+              max={100}
+              value={appearance.effectIntensity}
+              onChange={(event) =>
+                void apply({ ...appearance, themeId: null, effectIntensity: Number(event.target.value) })
+              }
+            />
+          </label>
+          {(
+            [
+              ["move", "Ход", "moveEffectId"],
+              ["capture", "Взятие", "captureEffectId"],
+              ["check", "Шах", "checkEffectId"],
+              ["mate", "Мат", "mateEffectId"],
+              ["environment", "Среда", "environmentEffectId"],
+            ] as const
+          ).map(([group, label, key]) => (
+            <div key={group} className="mt-3">
+              <p className="muted text-sm">{label}</p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {effects
+                  .filter((item) => item.group === group)
+                  .map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className={appearance[key] === item.id ? "btn btn-primary" : "btn btn-secondary"}
+                      onClick={() => void apply({ ...appearance, themeId: null, [key]: item.id })}
+                    >
+                      {item.name}
+                    </button>
+                  ))}
+              </div>
+            </div>
+          ))}
         </section>
 
         <section className="card p-4">

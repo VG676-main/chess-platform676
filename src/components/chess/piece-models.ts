@@ -181,7 +181,7 @@ function knightGeometry(silhouette: PieceSilhouette) {
     shape.lineTo(-0.12, 0.42);
     shape.lineTo(-0.26, 0.28);
     shape.closePath();
-  } else if (silhouette === "darkfantasy" || silhouette === "gothic") {
+  } else if (silhouette === "darkfantasy" || silhouette === "gothic" || silhouette === "necromancer" || silhouette === "demon") {
     shape.moveTo(-0.16, 0.0);
     shape.lineTo(0.2, 0.0);
     shape.lineTo(0.24, 0.18);
@@ -192,7 +192,7 @@ function knightGeometry(silhouette: PieceSilhouette) {
     shape.lineTo(-0.1, 0.62);
     shape.lineTo(-0.24, 0.36);
     shape.closePath();
-  } else if (silhouette === "angel" || silhouette === "floral" || silhouette === "porcelain" || silhouette === "byzantine" || silhouette === "modern") {
+  } else if (silhouette === "angel" || silhouette === "floral" || silhouette === "porcelain" || silhouette === "byzantine" || silhouette === "modern" || silhouette === "elf" || silhouette === "renaissance" || silhouette === "zen" || silhouette === "pearl" || silhouette === "liquid") {
     shape.moveTo(-0.18, 0.0);
     shape.lineTo(0.2, 0.0);
     shape.lineTo(0.22, 0.1);
@@ -203,7 +203,7 @@ function knightGeometry(silhouette: PieceSilhouette) {
     shape.quadraticCurveTo(-0.18, 0.8, -0.14, 0.6);
     shape.quadraticCurveTo(-0.32, 0.46, -0.18, 0.28);
     shape.closePath();
-  } else if (silhouette === "robotic" || silhouette === "holo") {
+  } else if (silhouette === "robotic" || silhouette === "holo" || silhouette === "neon-piece" || silhouette === "plasma") {
     shape.moveTo(-0.18, 0.0);
     shape.lineTo(0.2, 0.0);
     shape.lineTo(0.22, 0.16);
@@ -228,7 +228,7 @@ function knightGeometry(silhouette: PieceSilhouette) {
     shape.lineTo(-0.22, 0.34);
     shape.lineTo(-0.1, 0.16);
     shape.closePath();
-  } else if (silhouette === "minimal" || silhouette === "crystal" || silhouette === "ice-piece" || silhouette === "geometric") {
+  } else if (silhouette === "minimal" || silhouette === "crystal" || silhouette === "ice-piece" || silhouette === "geometric" || silhouette === "diamond" || silhouette === "obsidian-piece") {
     shape.moveTo(-0.14, 0.0);
     shape.lineTo(0.16, 0.0);
     shape.lineTo(0.18, 0.18);
@@ -239,7 +239,7 @@ function knightGeometry(silhouette: PieceSilhouette) {
     shape.lineTo(-0.18, 0.4);
     shape.lineTo(-0.12, 0.18);
     shape.closePath();
-  } else if (silhouette === "imperial" || silhouette === "marble" || silhouette === "royal" || silhouette === "jade-piece") {
+  } else if (silhouette === "imperial" || silhouette === "marble" || silhouette === "royal" || silhouette === "jade-piece" || silhouette === "luxury" || silhouette === "vintage" || silhouette === "medieval" || silhouette === "dwarven") {
     shape.moveTo(-0.22, 0.0);
     shape.lineTo(0.24, 0.0);
     shape.lineTo(0.26, 0.1);
@@ -294,11 +294,11 @@ export type PieceKit = {
 };
 
 function styledSegments(segments: number, silhouette: PieceSilhouette) {
-  if (silhouette === "crystal" || silhouette === "origami" || silhouette === "ice-piece" || silhouette === "geometric") {
+  if (silhouette === "crystal" || silhouette === "origami" || silhouette === "ice-piece" || silhouette === "geometric" || silhouette === "diamond" || silhouette === "obsidian-piece") {
     return Math.max(6, Math.round(segments / 3));
   }
-  if (silhouette === "cyber" || silhouette === "robotic" || silhouette === "holo") return 6;
-  if (silhouette === "minimal" || silhouette === "darkfantasy" || silhouette === "gothic") return Math.max(8, Math.round(segments / 2));
+  if (silhouette === "cyber" || silhouette === "robotic" || silhouette === "holo" || silhouette === "neon-piece" || silhouette === "plasma") return 6;
+  if (silhouette === "minimal" || silhouette === "darkfantasy" || silhouette === "gothic" || silhouette === "necromancer" || silhouette === "demon") return Math.max(8, Math.round(segments / 2));
   return segments;
 }
 
@@ -306,11 +306,11 @@ function facetedBody(type: PieceSymbol, silhouette: PieceSilhouette) {
   const sides =
     silhouette === "origami" || silhouette === "geometric"
       ? 4
-      : silhouette === "cyber" || silhouette === "robotic" || silhouette === "holo"
+      : silhouette === "cyber" || silhouette === "robotic" || silhouette === "holo" || silhouette === "neon-piece" || silhouette === "plasma"
         ? 6
-        : silhouette === "crystal" || silhouette === "ice-piece"
+        : silhouette === "crystal" || silhouette === "ice-piece" || silhouette === "diamond"
           ? 5
-          : silhouette === "darkfantasy" || silhouette === "gothic"
+          : silhouette === "darkfantasy" || silhouette === "gothic" || silhouette === "necromancer" || silhouette === "demon" || silhouette === "obsidian-piece"
             ? 8
             : 12;
   if (type === "p") {
@@ -349,28 +349,34 @@ function usesFacetedBody(silhouette: PieceSilhouette) {
     silhouette === "robotic" ||
     silhouette === "holo" ||
     silhouette === "darkfantasy" ||
-    silhouette === "gothic"
+    silhouette === "gothic" ||
+    silhouette === "diamond" ||
+    silhouette === "obsidian-piece" ||
+    silhouette === "neon-piece" ||
+    silhouette === "plasma" ||
+    silhouette === "necromancer" ||
+    silhouette === "demon"
   );
 }
 
 export function createPieceKit(segments: number, silhouette: PieceSilhouette = "staunton"): PieceKit {
   const detail = styledSegments(segments, silhouette);
   const tall =
-    silhouette === "tournament" || silhouette === "modern" || silhouette === "angel" || silhouette === "gothic"
+    silhouette === "tournament" || silhouette === "modern" || silhouette === "angel" || silhouette === "gothic" || silhouette === "luxury" || silhouette === "elf"
       ? 1.14
-      : silhouette === "marble" || silhouette === "jade-piece" || silhouette === "porcelain"
+      : silhouette === "marble" || silhouette === "jade-piece" || silhouette === "porcelain" || silhouette === "dwarven" || silhouette === "zen"
         ? 0.94
-        : silhouette === "samurai" || silhouette === "shogun"
+        : silhouette === "samurai" || silhouette === "shogun" || silhouette === "medieval"
           ? 0.96
-          : silhouette === "royal" || silhouette === "chinese"
+          : silhouette === "royal" || silhouette === "chinese" || silhouette === "renaissance"
             ? 1.08
             : 1;
   const wide =
-    silhouette === "imperial" || silhouette === "marble" || silhouette === "royal" || silhouette === "byzantine" || silhouette === "jade-piece"
+    silhouette === "imperial" || silhouette === "marble" || silhouette === "royal" || silhouette === "byzantine" || silhouette === "jade-piece" || silhouette === "dwarven" || silhouette === "vintage" || silhouette === "pearl"
       ? 1.12
-      : silhouette === "dragon" || silhouette === "angel"
+      : silhouette === "dragon" || silhouette === "angel" || silhouette === "elf" || silhouette === "necromancer"
         ? 0.9
-        : silhouette === "samurai" || silhouette === "shogun" || silhouette === "chinese"
+        : silhouette === "samurai" || silhouette === "shogun" || silhouette === "chinese" || silhouette === "medieval"
           ? 1.04
           : 1;
   const geometries: Record<PieceSymbol, BufferGeometry> = usesFacetedBody(silhouette)
@@ -492,7 +498,7 @@ export function createPieceMesh(
     collar.scale.set(kit.silhouette === "chinese" ? 1.05 : 0.86, 0.7, kit.silhouette === "chinese" ? 1.05 : 0.86);
   }
 
-  if ((kit.silhouette === "angel" || kit.silhouette === "floral") && type !== "n") {
+  if ((kit.silhouette === "angel" || kit.silhouette === "floral" || kit.silhouette === "elf" || kit.silhouette === "demon") && type !== "n") {
     const wing = addMesh(group, kit.crossArm, material, type === "p" ? 0.4 : 0.52);
     wing.rotation.z = Math.PI / 2;
     wing.scale.set(1.8, 1, 1);
@@ -503,7 +509,7 @@ export function createPieceMesh(
     dome.scale.setScalar(2.6);
   }
 
-  if (kit.silhouette === "dragon" && (type === "k" || type === "q")) {
+  if ((kit.silhouette === "dragon" || kit.silhouette === "demon") && (type === "k" || type === "q")) {
     const horn = addMesh(group, kit.crossStem, material, type === "k" ? 0.98 : 0.9);
     horn.rotation.z = 0.55;
     horn.position.x = 0.08;
@@ -512,8 +518,18 @@ export function createPieceMesh(
     hornBack.position.x = -0.08;
   }
 
-  if (type === "k" && (kit.silhouette === "cyber" || kit.silhouette === "robotic" || kit.silhouette === "holo")) {
+  if (type === "k" && (kit.silhouette === "cyber" || kit.silhouette === "robotic" || kit.silhouette === "holo" || kit.silhouette === "neon-piece" || kit.silhouette === "plasma")) {
     addMesh(group, kit.crossStem, material, 1.02);
+  }
+
+  if ((kit.silhouette === "dwarven" || kit.silhouette === "medieval") && type !== "n") {
+    const band = addMesh(group, kit.base, material, type === "p" ? 0.34 : 0.46);
+    band.scale.set(0.9, 0.8, 0.9);
+  }
+
+  if (kit.silhouette === "pearl" && type !== "n") {
+    const gloss = addMesh(group, kit.pearl, material, type === "p" ? 0.5 : 0.7);
+    gloss.scale.setScalar(1.6);
   }
 
   if (type === "q" && kit.silhouette === "imperial") {

@@ -1,6 +1,7 @@
 import {
   backgroundById,
   boardById,
+  effectById,
   materialById,
   paletteById,
   pieceSetById,
@@ -32,6 +33,12 @@ export type Appearance = {
   paletteId: string | null;
   boardMaterialId: string;
   pieceMaterialId: string;
+  moveEffectId: string;
+  captureEffectId: string;
+  checkEffectId: string;
+  mateEffectId: string;
+  environmentEffectId: string;
+  effectIntensity: number;
   colors: AppearanceColors;
   customBackground: string | null;
   updatedAt: string;
@@ -57,6 +64,12 @@ export function defaultAppearance(): Appearance {
     paletteId: null,
     boardMaterialId: "auto",
     pieceMaterialId: "auto",
+    moveEffectId: "smooth",
+    captureEffectId: "fade",
+    checkEffectId: "pulse",
+    mateEffectId: "finale",
+    environmentEffectId: "env-none",
+    effectIntensity: 55,
     colors: {
       light: board.light,
       dark: board.dark,
@@ -107,6 +120,18 @@ export function parseAppearance(value: unknown): Appearance {
     paletteId: typeof raw.paletteId === "string" && paletteById(raw.paletteId) ? raw.paletteId : null,
     boardMaterialId: typeof raw.boardMaterialId === "string" ? materialById(raw.boardMaterialId).id : "auto",
     pieceMaterialId: typeof raw.pieceMaterialId === "string" ? materialById(raw.pieceMaterialId).id : "auto",
+    moveEffectId: effectById(typeof raw.moveEffectId === "string" ? raw.moveEffectId : fallback.moveEffectId, "move").id,
+    captureEffectId: effectById(typeof raw.captureEffectId === "string" ? raw.captureEffectId : fallback.captureEffectId, "capture").id,
+    checkEffectId: effectById(typeof raw.checkEffectId === "string" ? raw.checkEffectId : fallback.checkEffectId, "check").id,
+    mateEffectId: effectById(typeof raw.mateEffectId === "string" ? raw.mateEffectId : fallback.mateEffectId, "mate").id,
+    environmentEffectId: effectById(
+      typeof raw.environmentEffectId === "string" ? raw.environmentEffectId : fallback.environmentEffectId,
+      "environment",
+    ).id,
+    effectIntensity:
+      typeof raw.effectIntensity === "number" && Number.isFinite(raw.effectIntensity)
+        ? Math.max(0, Math.min(100, Math.round(raw.effectIntensity)))
+        : fallback.effectIntensity,
     colors: {
       light: migrated.light,
       dark: migrated.dark,
@@ -144,6 +169,12 @@ export function appearanceFromTheme(themeId: string): Appearance {
     paletteId: palette?.id ?? null,
     boardMaterialId: "auto",
     pieceMaterialId: "auto",
+    moveEffectId: base.moveEffectId,
+    captureEffectId: base.captureEffectId,
+    checkEffectId: base.checkEffectId,
+    mateEffectId: base.mateEffectId,
+    environmentEffectId: base.environmentEffectId,
+    effectIntensity: base.effectIntensity,
     colors: palette ? colorsFromPalette(palette) : base.colors,
     customBackground: null,
     updatedAt: new Date().toISOString(),
