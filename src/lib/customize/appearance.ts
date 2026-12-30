@@ -72,6 +72,12 @@ function isHex(value: unknown): value is string {
   return typeof value === "string" && /^#[0-9a-fA-F]{6}$/.test(value);
 }
 
+const retiredBoardColors: Record<string, { light: string; dark: string }> = {
+  "white-marble": { light: "#f3efe8", dark: "#c5c0b8" },
+  glass: { light: "#e7f4f7", dark: "#7eafc0" },
+  "minimal-white": { light: "#f7f7f5", dark: "#d5d5d2" },
+};
+
 export function parseAppearance(value: unknown): Appearance {
   const fallback = defaultAppearance();
   if (!value || typeof value !== "object") return fallback;
@@ -80,6 +86,13 @@ export function parseAppearance(value: unknown): Appearance {
   const pieces = pieceSetById(typeof raw.pieceSetId === "string" ? raw.pieceSetId : fallback.pieceSetId);
   const background = backgroundById(typeof raw.backgroundId === "string" ? raw.backgroundId : fallback.backgroundId);
   const colors = raw.colors ?? fallback.colors;
+  const retired = retiredBoardColors[board.id];
+  const light = isHex(colors.light) ? colors.light : board.light;
+  const dark = isHex(colors.dark) ? colors.dark : board.dark;
+  const migrated =
+    retired && light.toLowerCase() === retired.light && dark.toLowerCase() === retired.dark
+      ? { light: board.light, dark: board.dark }
+      : { light, dark };
   return {
     version: 1,
     themeId: typeof raw.themeId === "string" && themeById(raw.themeId) ? raw.themeId : null,
@@ -88,8 +101,8 @@ export function parseAppearance(value: unknown): Appearance {
     backgroundId: background.id,
     paletteId: typeof raw.paletteId === "string" && paletteById(raw.paletteId) ? raw.paletteId : null,
     colors: {
-      light: isHex(colors.light) ? colors.light : board.light,
-      dark: isHex(colors.dark) ? colors.dark : board.dark,
+      light: migrated.light,
+      dark: migrated.dark,
       whitePiece: isHex(colors.whitePiece) ? colors.whitePiece : pieces.white,
       blackPiece: isHex(colors.blackPiece) ? colors.blackPiece : pieces.black,
       highlight: isHex(colors.highlight) ? colors.highlight : fallback.colors.highlight,

@@ -100,18 +100,18 @@ export const boards: BoardDef[] = [
   { id: "classic-oak", name: "Classic Oak", category: "Дерево", pattern: "oak", light: "#e6c99a", dark: "#8d5a32", frame: "#5c3a22", roughness: 0.62, metalness: 0.04, description: "Светлый дуб с длинным тёплым волокном." },
   { id: "dark-walnut", name: "Dark Walnut", category: "Дерево", pattern: "walnut", light: "#c4a27a", dark: "#5a3424", frame: "#3a2218", roughness: 0.55, metalness: 0.05, description: "Тёмный орех с глубокими волнами волокна." },
   { id: "ebony", name: "Ebony", category: "Дерево", pattern: "ebony", light: "#d8c3a4", dark: "#3a342e", frame: "#161210", roughness: 0.42, metalness: 0.08, description: "Почти чёрное дерево и спокойная кремовая клетка." },
-  { id: "white-marble", name: "White Marble", category: "Камень", pattern: "marble-white", light: "#f3efe8", dark: "#c5c0b8", frame: "#8d8880", roughness: 0.28, metalness: 0.06, description: "Белый мрамор с серыми прожилками." },
+  { id: "white-marble", name: "White Marble", category: "Камень", pattern: "marble-white", light: "#f3efe8", dark: "#8d8880", frame: "#5e5a54", roughness: 0.28, metalness: 0.06, description: "Белый мрамор с серыми прожилками." },
   { id: "black-marble", name: "Black Marble", category: "Камень", pattern: "marble-black", light: "#d9d3cb", dark: "#2c2a2c", frame: "#141416", roughness: 0.24, metalness: 0.1, description: "Чёрный мрамор со светлыми прожилками." },
   { id: "jade", name: "Jade", category: "Камень", pattern: "jade", light: "#d7ead8", dark: "#2f6b52", frame: "#1c4032", roughness: 0.32, metalness: 0.08, description: "Нефрит с мягкими облачными переходами." },
   { id: "gold", name: "Gold", category: "Металл", pattern: "gold", light: "#f0d48a", dark: "#a67c2d", frame: "#6d4e16", roughness: 0.28, metalness: 0.72, description: "Золотые клетки с направленным блеском." },
-  { id: "glass", name: "Transparent Glass", category: "Стекло", pattern: "glass", light: "#e7f4f7", dark: "#7eafc0", frame: "#4d7380", roughness: 0.08, metalness: 0.12, description: "Прозрачное стекло с холодным бликом по краю." },
+  { id: "glass", name: "Transparent Glass", category: "Стекло", pattern: "glass", light: "#e7f4f7", dark: "#4e8aa0", frame: "#2f5d6c", roughness: 0.08, metalness: 0.12, description: "Прозрачное стекло с холодным бликом по краю." },
   { id: "sakura", name: "Sakura", category: "Природа", pattern: "sakura", light: "#f8e6ea", dark: "#c97b8d", frame: "#7a4452", roughness: 0.5, metalness: 0.03, description: "Розовые клетки с лепестками сакуры." },
   { id: "ocean", name: "Ocean", category: "Природа", pattern: "ocean", light: "#d5eef2", dark: "#1f6f86", frame: "#134656", roughness: 0.34, metalness: 0.1, description: "Морские волны на светлой и глубокой воде." },
   { id: "dragon-scale", name: "Dragon Scale", category: "Фантастика", pattern: "scales", light: "#e4d3b0", dark: "#6d2f2a", frame: "#3d1c1a", roughness: 0.46, metalness: 0.18, description: "Чешуя дракона на тёмных клетках." },
   { id: "galaxy", name: "Galaxy", category: "Фантастика", pattern: "galaxy", light: "#d9d4f2", dark: "#1b1840", frame: "#0e0c24", roughness: 0.4, metalness: 0.16, description: "Ночное небо со звёздами и туманностью." },
   { id: "cyberpunk", name: "Cyberpunk", category: "Современные", pattern: "cyber", light: "#d5ebe6", dark: "#16343a", frame: "#0c1018", roughness: 0.36, metalness: 0.34, description: "Тёмный металл с бирюзовой сеткой." },
   { id: "neon-grid", name: "Neon Grid", category: "Современные", pattern: "neon", light: "#ece7ff", dark: "#24143d", frame: "#140a24", roughness: 0.3, metalness: 0.22, description: "Неоновая сетка на фиолетовых клетках." },
-  { id: "minimal-white", name: "Minimalist White", category: "Современные", pattern: "plain", light: "#f7f7f5", dark: "#d5d5d2", frame: "#b9b9b4", roughness: 0.7, metalness: 0.02, description: "Почти белая доска без рисунка." },
+  { id: "minimal-white", name: "Minimalist White", category: "Современные", pattern: "plain", light: "#f7f7f5", dark: "#8f8f8a", frame: "#5f5f5a", roughness: 0.7, metalness: 0.02, description: "Светлая доска с ясно отделёнными тёмными клетками." },
 ];
 
 export const pieceSets: PieceSetDef[] = [

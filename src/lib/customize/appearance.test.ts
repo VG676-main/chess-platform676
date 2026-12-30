@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { appearanceFromTheme, defaultAppearance, parseAppearance } from "./appearance";
 import { backgrounds, boards, pieceSets, pieceTypes, themes } from "./catalog";
-import { appearanceContrastIssues, contrastRatio } from "./contrast";
+import { appearanceContrastIssues, contrastRatio, suggestedPieceColors } from "./contrast";
 
 describe("customization catalog", () => {
   it("ships the stage A counts with complete piece sets", () => {
@@ -50,5 +50,38 @@ describe("customization catalog", () => {
       blackPiece: "#2a2420",
     });
     assert.equal(readable.length, 0);
+  });
+
+  it("keeps default pieces readable on every stage A board", () => {
+    for (const board of boards) {
+      const issues = appearanceContrastIssues({
+        light: board.light,
+        dark: board.dark,
+        whitePiece: "#f4efe4",
+        blackPiece: "#2a2420",
+      }).filter(
+        (item) =>
+          item.pair === "Белые фигуры на тёмных клетках" ||
+          item.pair === "Чёрные фигуры на светлых клетках" ||
+          item.pair === "Светлые и тёмные клетки",
+      );
+      assert.equal(issues.length, 0, board.id);
+    }
+  });
+
+  it("migrates retired board colors and suggests a readable piece pair", () => {
+    const restored = parseAppearance({
+      boardId: "white-marble",
+      colors: { light: "#f3efe8", dark: "#c5c0b8", whitePiece: "#f4efe4", blackPiece: "#2a2420" },
+    });
+    assert.equal(restored.colors.dark, "#8d8880");
+    const suggested = suggestedPieceColors(
+      { light: "#f4efe4", dark: "#8d5a32", whitePiece: "#f4efe4", blackPiece: "#f4efe4" },
+      "#f4efe4",
+      "#2a2420",
+    );
+    assert.notEqual(suggested.blackPiece, "#f4efe4");
+    assert.ok(contrastRatio(suggested.blackPiece, "#f4efe4") >= 2.2);
+    assert.ok(contrastRatio(suggested.whitePiece, "#8d5a32") >= 2.2);
   });
 });

@@ -5,6 +5,7 @@ import type { Color, PieceSymbol, Square } from "chess.js";
 import {
   ACESFilmicToneMapping,
   AmbientLight,
+  BackSide,
   BoxGeometry,
   CanvasTexture,
   CircleGeometry,
@@ -220,8 +221,8 @@ export function Board3D({
     for (let file = 0; file < 8; file += 1) {
       for (let rank = 1; rank <= 8; rank += 1) {
         const square = `${FILES[file]}${rank}` as Square;
-        const dark = (file + rank) % 2 === 0;
-        const mesh = new Mesh(squareGeometry, dark ? darkSquare : lightSquare);
+        const dark = (file + rank) % 2 === 1;
+        const mesh = new Mesh(squareGeometry, (dark ? darkSquare : lightSquare).clone());
         const point = squareToWorld(square);
         mesh.position.set(point.x, -0.02, point.z);
         mesh.receiveShadow = true;
@@ -276,6 +277,26 @@ export function Board3D({
       clearcoat: 0.7,
       clearcoatRoughness: 0.22,
     });
+    const whiteOutline = new MeshBasicMaterial({ color: "#1c2421", side: BackSide });
+    const blackOutline = new MeshBasicMaterial({ color: "#f7f1e6", side: BackSide });
+
+    function dressPiece(group: Group, color: Color) {
+      const outlineMaterial = color === "w" ? whiteOutline : blackOutline;
+      const meshes: Mesh[] = [];
+      group.traverse((node) => {
+        if (node instanceof Mesh && !node.userData.outline) meshes.push(node);
+      });
+      for (const mesh of meshes) {
+        const outline = new Mesh(mesh.geometry, outlineMaterial);
+        outline.position.copy(mesh.position);
+        outline.rotation.copy(mesh.rotation);
+        outline.scale.copy(mesh.scale).multiplyScalar(1.06);
+        outline.userData.outline = true;
+        outline.raycast = () => {};
+        mesh.parent?.add(outline);
+      }
+      return group;
+    }
     const blackMaterial = new MeshPhysicalMaterial({
       color: "#241e1b",
       roughness: 0.34,
@@ -323,12 +344,12 @@ export function Board3D({
       for (const [square, mesh] of squares) {
         const file = square.charCodeAt(0) - 97;
         const rank = Number(square[1]);
-        const dark = (file + rank) % 2 === 0;
+        const dark = (file + rank) % 2 === 1;
         const hybrid = propsRef.current.mode === "hybrid";
-        const material = hybrid ? (dark ? hybridDark : hybridLight) : dark ? darkSquare : lightSquare;
+        const material = mesh.material as MeshStandardMaterial;
         const color = dark ? current.colors.dark : current.colors.light;
         material.color.set(color);
-        material.roughness = board.roughness;
+        material.roughness = hybrid ? Math.min(0.72, board.roughness + 0.08) : board.roughness;
         material.metalness = board.metalness;
         const url = boardTextureUrl(board.pattern, color, file * 8 + rank, mobile ? 96 : 160);
         if (url) {
@@ -340,10 +361,7 @@ export function Board3D({
           }
           material.map = texture;
         }
-        mesh.material = material;
       }
-      hybridLight.color.set(current.colors.light);
-      hybridDark.color.set(current.colors.dark);
     }
 
     function placeCamera() {
@@ -439,11 +457,14 @@ export function Board3D({
         const target = new Vector3(point.x, 0.06, point.z);
         const existing = live.get(piece.id);
         if (!existing) {
-          const group = createPieceMesh(
-            piece.type,
+          const group = dressPiece(
+            createPieceMesh(
+              piece.type,
+              piece.color,
+              kit,
+              piece.color === "w" ? whiteMaterial : blackMaterial,
+            ),
             piece.color,
-            kit,
-            piece.color === "w" ? whiteMaterial : blackMaterial,
           );
           group.position.copy(target);
           group.userData.square = piece.square;
@@ -462,11 +483,14 @@ export function Board3D({
         }
         if (existing.type !== piece.type) {
           pieceRoot.remove(existing.group);
-          const group = createPieceMesh(
-            piece.type,
+          const group = dressPiece(
+            createPieceMesh(
+              piece.type,
+              piece.color,
+              kit,
+              piece.color === "w" ? whiteMaterial : blackMaterial,
+            ),
             piece.color,
-            kit,
-            piece.color === "w" ? whiteMaterial : blackMaterial,
           );
           group.position.copy(existing.group.position);
           pieceRoot.add(group);
@@ -735,10 +759,13 @@ export function Board3D({
       highlightGeometry.dispose();
       targetGeometry.dispose();
       captureGeometry.dispose();
+      for (const mesh of squares.values()) (mesh.material as MeshStandardMaterial).dispose();
       lightSquare.dispose();
       darkSquare.dispose();
       hybridLight.dispose();
       hybridDark.dispose();
+      whiteOutline.dispose();
+      blackOutline.dispose();
       frameMaterial.dispose();
       lastMaterial.dispose();
       selectMaterial.dispose();

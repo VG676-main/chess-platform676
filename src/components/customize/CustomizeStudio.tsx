@@ -20,7 +20,7 @@ import {
   pieceSets,
   themes,
 } from "@/lib/customize/catalog";
-import { appearanceContrastIssues } from "@/lib/customize/contrast";
+import { appearanceContrastIssues, suggestedPieceColors } from "@/lib/customize/contrast";
 import { boardTextureUrl, paintBackground } from "@/lib/customize/textures";
 
 const START = ["r", "n", "b", "q", "k", "b", "n", "r"] as const;
@@ -257,9 +257,26 @@ export function CustomizeStudio() {
             ))}
           </div>
           {issues.length > 0 ? (
-            <p className="mt-3 text-sm text-[var(--clay)]">
-              Фигуры могут сливаться с доской: {issues.map((item) => item.pair).join(", ")}. Можно оставить сочетание или выбрать более контрастную палитру.
-            </p>
+            <div className="mt-3 grid gap-2">
+              <p className="text-sm text-[var(--clay)]">
+                Фигуры могут сливаться с доской: {issues.map((item) => item.pair).join(", ")}. Можно оставить сочетание или взять более контрастные цвета фигур.
+              </p>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => {
+                  const next = suggestedPieceColors(appearance.colors, pieces.white, pieces.black);
+                  void apply({
+                    ...appearance,
+                    themeId: null,
+                    paletteId: null,
+                    colors: { ...appearance.colors, ...next },
+                  });
+                }}
+              >
+                Подобрать читаемые фигуры
+              </button>
+            </div>
           ) : (
             <p className="muted mt-3 text-sm">Контраст фигур и клеток достаточный.</p>
           )}

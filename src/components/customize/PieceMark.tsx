@@ -100,8 +100,8 @@ export function PieceMark({
       <path
         d={PATHS[silhouette][type]}
         fill={fill}
-        stroke={color === "w" ? "rgba(28,36,33,0.55)" : "rgba(255,255,255,0.18)"}
-        strokeWidth="1.4"
+        stroke={color === "w" ? "rgba(28,36,33,0.78)" : "rgba(255,248,240,0.88)"}
+        strokeWidth="2.1"
       />
     </svg>
   );

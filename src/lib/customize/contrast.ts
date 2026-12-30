@@ -26,6 +26,30 @@ export type ContrastIssue = {
   ratio: number;
 };
 
+export function suggestedPieceColors(
+  colors: {
+    light: string;
+    dark: string;
+    whitePiece: string;
+    blackPiece: string;
+  },
+  preferredWhite: string,
+  preferredBlack: string,
+) {
+  const candidates = [
+    [preferredWhite, preferredBlack],
+    ["#fffaf4", "#1c1916"],
+    ["#fffaf4", "#3d342c"],
+    ["#f7f1e6", "#2a2420"],
+  ];
+  let best = { whitePiece: preferredWhite, blackPiece: preferredBlack, score: -1 };
+  for (const [whitePiece, blackPiece] of candidates) {
+    const score = Math.min(contrastRatio(whitePiece, colors.dark), contrastRatio(blackPiece, colors.light));
+    if (score > best.score) best = { whitePiece, blackPiece, score };
+  }
+  return { whitePiece: best.whitePiece, blackPiece: best.blackPiece };
+}
+
 export function appearanceContrastIssues(colors: {
   light: string;
   dark: string;
