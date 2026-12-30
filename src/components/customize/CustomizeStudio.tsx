@@ -1,25 +1,32 @@
 "use client";
 
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { persistAppearance, useAppearance } from "@/components/customize/AppearanceProvider";
 import { PieceMark } from "@/components/customize/PieceMark";
 import { BoardEffects } from "@/components/chess/BoardEffects";
 import {
   appearanceFromTheme,
   colorsFromPalette,
+  effectIntensityFor,
   readPresets,
   writePresets,
   type Appearance,
+  type AppearancePreset,
 } from "@/lib/customize/appearance";
+import { playChessSound } from "@/lib/customize/sounds";
 import {
   backgroundById,
   backgrounds,
   boardById,
   boards,
+  cameraPresets,
   effects,
+  lightingPresets,
   materialById,
   materials,
   palettes,
+  qualityLevels,
+  soundPacks,
   pieceSetById,
   pieceSets,
   themes,
@@ -34,6 +41,7 @@ export function CustomizeStudio() {
   const [query, setQuery] = useState("");
   const [presetName, setPresetName] = useState("");
   const [presetTick, setPresetTick] = useState(0);
+  const [shareNote, setShareNote] = useState("");
   const texturesReady = useSyncExternalStore(
     () => () => {},
     () => true,
@@ -46,6 +54,44 @@ export function CustomizeStudio() {
       ? appearance.customBackground
       : paintBackground(backgroundById(appearance.backgroundId).scene, 960, 540);
   void presetTick;
+
+  useEffect(() => {
+    void fetch("/api/presets", { cache: "no-store" })
+      .then((response) => response.json())
+      .then((data: { signedIn?: boolean; presets?: AppearancePreset[] | null }) => {
+        if (!data.signedIn) return;
+        if (data.presets) {
+          writePresets(data.presets);
+          setPresetTick((value) => value + 1);
+          return;
+        }
+        const local = readPresets();
+        if (local.length === 0) return;
+        void fetch("/api/presets", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ presets: local }),
+        });
+      })
+      .catch(() => undefined);
+  }, []);
+
+  async function persistPresetList(next: AppearancePreset[]) {
+    writePresets(next);
+    setPresetTick((value) => value + 1);
+    try {
+      const response = await fetch("/api/presets", { cache: "no-store" });
+      const data = (await response.json()) as { signedIn?: boolean };
+      if (!data.signedIn) return;
+      await fetch("/api/presets", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ presets: next }),
+      });
+    } catch {
+      // The browser copy stays available.
+    }
+  }
 
   const issues = appearanceContrastIssues(appearance.colors);
   const board = boardById(appearance.boardId);
@@ -129,7 +175,7 @@ export function CustomizeStudio() {
           checkEffectId={appearance.checkEffectId}
           mateEffectId={appearance.mateEffectId}
           environmentEffectId={appearance.environmentEffectId}
-          intensity={appearance.effectIntensity}
+          intensity={effectIntensityFor(appearance)}
           accent={appearance.colors.accent}
         />
         </div>
@@ -386,6 +432,107 @@ export function CustomizeStudio() {
         </section>
 
         <section className="card p-4">
+          <h2 className="display text-2xl">Звук, свет и качество</h2>
+          <label className="mt-3 flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={appearance.soundMuted}
+              onChange={(event) => void apply({ ...appearance, themeId: null, soundMuted: event.target.checked })}
+            />
+            Выключить звук
+          </label>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {soundPacks.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className={appearance.soundPackId === item.id ? "btn btn-primary" : "btn btn-secondary"}
+                onClick={() => {
+                  const next = { ...appearance, themeId: null, soundPackId: item.id };
+                  void apply(next);
+                  playChessSound("move", next);
+                }}
+              >
+                {item.name}
+              </button>
+            ))}
+          </div>
+          <button type="button" className="btn btn-secondary mt-2" onClick={() => playChessSound("move", appearance)}>
+            Прослушать ход
+          </button>
+          {(
+            [
+              ["soundMove", "Ход"],
+              ["soundCapture", "Взятие"],
+              ["soundCheck", "Шах"],
+              ["soundEnd", "Конец партии"],
+            ] as const
+          ).map(([key, label]) => (
+            <label key={key} className="field mt-2">
+              <span>
+                {label}: {appearance[key]}
+              </span>
+              <input
+                type="range"
+                min={0}
+                max={100}
+                value={appearance[key]}
+                onChange={(event) => void apply({ ...appearance, themeId: null, [key]: Number(event.target.value) })}
+              />
+            </label>
+          ))}
+          <p className="muted mt-3 text-sm">Свет и сохранённая камера применяются на объёмной доске.</p>
+          <p className="muted mt-3 text-sm">Свет</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {lightingPresets.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className={appearance.lightingId === item.id ? "btn btn-primary" : "btn btn-secondary"}
+                onClick={() => void apply({ ...appearance, themeId: null, lightingId: item.id })}
+              >
+                {item.name}
+              </button>
+            ))}
+          </div>
+          <p className="muted mt-3 text-sm">Камера</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {cameraPresets.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className={appearance.cameraPresetId === item.id ? "btn btn-primary" : "btn btn-secondary"}
+                onClick={() =>
+                  void apply({
+                    ...appearance,
+                    themeId: null,
+                    cameraPresetId: item.id,
+                    cameraTheta: null,
+                    cameraPhi: null,
+                    cameraRadius: null,
+                  })
+                }
+              >
+                {item.name}
+              </button>
+            ))}
+          </div>
+          <p className="muted mt-3 text-sm">Качество</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {qualityLevels.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className={appearance.qualityId === item.id ? "btn btn-primary" : "btn btn-secondary"}
+                onClick={() => void apply({ ...appearance, themeId: null, qualityId: item.id })}
+              >
+                {item.name}
+              </button>
+            ))}
+          </div>
+        </section>
+
+        <section className="card p-4">
           <h2 className="display text-2xl">Мои комбинации</h2>
           <div className="mt-3 flex gap-2">
             <input
@@ -401,14 +548,63 @@ export function CustomizeStudio() {
                 const name = presetName.trim();
                 if (!name) return;
                 const next = [...readPresets(), { id: crypto.randomUUID(), name, appearance }];
-                writePresets(next);
-                setPresetTick((value) => value + 1);
+                void persistPresetList(next);
                 setPresetName("");
               }}
             >
               Сохранить
             </button>
           </div>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => {
+                const blob = new Blob([JSON.stringify(appearance, null, 2)], { type: "application/json" });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement("a");
+                link.href = url;
+                link.download = "larpchess-appearance.json";
+                link.click();
+                URL.revokeObjectURL(url);
+              }}
+            >
+              Скачать комбинацию
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => {
+                void navigator.clipboard.writeText(JSON.stringify(appearance)).then(
+                  () => setShareNote("Комбинация скопирована."),
+                  () => setShareNote("Скопировать не удалось."),
+                );
+              }}
+            >
+              Скопировать комбинацию
+            </button>
+            <label className="btn btn-secondary">
+              Загрузить комбинацию
+              <input
+                className="sr-only"
+                type="file"
+                accept="application/json"
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  if (!file) return;
+                  void file.text().then((text) => {
+                    try {
+                      void apply(JSON.parse(text) as Appearance);
+                      setShareNote("Комбинация загружена.");
+                    } catch {
+                      setShareNote("Файл комбинации прочитать не удалось.");
+                    }
+                  });
+                }}
+              />
+            </label>
+          </div>
+          {shareNote ? <p className="muted mt-2 text-sm">{shareNote}</p> : null}
           <div className="mt-3 grid gap-2">
             {presets.map((preset) => (
               <div key={preset.id} className="flex gap-2">
@@ -419,9 +615,18 @@ export function CustomizeStudio() {
                   type="button"
                   className="btn btn-ghost"
                   onClick={() => {
+                    const next = [...readPresets(), { id: crypto.randomUUID(), name: `${preset.name} копия`, appearance: preset.appearance }];
+                    void persistPresetList(next);
+                  }}
+                >
+                  Дублировать
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  onClick={() => {
                     const next = readPresets().filter((item) => item.id !== preset.id);
-                    writePresets(next);
-                    setPresetTick((value) => value + 1);
+                    void persistPresetList(next);
                   }}
                 >
                   Удалить

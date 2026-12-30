@@ -5,12 +5,12 @@ import { backgrounds, boards, effects, materials, pieceSets, pieceTypes, themes 
 import { appearanceContrastIssues, contrastRatio, suggestedPieceColors } from "./contrast";
 
 describe("customization catalog", () => {
-  it("ships the stage C counts with complete piece sets", () => {
-    assert.equal(boards.length, 60);
-    assert.equal(pieceSets.length, 40);
-    assert.equal(backgrounds.length, 25);
+  it("ships the full catalog counts with complete piece sets", () => {
+    assert.equal(boards.length, 85);
+    assert.equal(pieceSets.length, 60);
+    assert.equal(backgrounds.length, 50);
     assert.equal(materials.length, 12);
-    assert.equal(themes.length, 5);
+    assert.equal(themes.length, 13);
     assert.ok(effects.some((item) => item.group === "move"));
     assert.ok(effects.some((item) => item.group === "capture"));
     assert.ok(effects.some((item) => item.group === "check"));
@@ -41,23 +41,33 @@ describe("customization catalog", () => {
     assert.equal(repaired.boardMaterialId, "auto");
     assert.equal(repaired.moveEffectId, "smooth");
     assert.equal(repaired.environmentEffectId, "env-none");
+    assert.equal(repaired.lightingId, "studio");
+    assert.equal(repaired.qualityId, "balanced");
+    assert.equal(repaired.soundMuted, false);
+    assert.equal(repaired.soundPackId, "wood");
     const kept = parseAppearance({
       ...saved,
-      boardId: "rosewood",
-      pieceSetId: "elf",
+      boardId: "atlantis",
+      pieceSetId: "quantum",
       boardMaterialId: "metallic",
       moveEffectId: "trail",
       captureEffectId: "petals",
       environmentEffectId: "snow",
       effectIntensity: 140,
+      soundPackId: "glass",
+      lightingId: "warm",
+      qualityId: "low",
     });
-    assert.equal(kept.boardId, "rosewood");
-    assert.equal(kept.pieceSetId, "elf");
+    assert.equal(kept.boardId, "atlantis");
+    assert.equal(kept.pieceSetId, "quantum");
     assert.equal(kept.boardMaterialId, "metallic");
     assert.equal(kept.moveEffectId, "trail");
     assert.equal(kept.captureEffectId, "petals");
     assert.equal(kept.environmentEffectId, "snow");
     assert.equal(kept.effectIntensity, 100);
+    assert.equal(kept.soundPackId, "glass");
+    assert.equal(kept.lightingId, "warm");
+    assert.equal(kept.qualityId, "low");
   });
 
   it("warns when pieces blend into the board", () => {
@@ -78,7 +88,7 @@ describe("customization catalog", () => {
     assert.equal(readable.length, 0);
   });
 
-  it("keeps default pieces readable on every stage C board", () => {
+  it("keeps default pieces readable on every catalog board", () => {
     for (const board of boards) {
       const issues = appearanceContrastIssues({
         light: board.light,

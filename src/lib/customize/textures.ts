@@ -546,6 +546,107 @@ function paint(pattern: BoardPattern, base: string, seed: number, size: number) 
     }
   }
 
+
+
+  if (pattern === "rustic" || pattern === "vintage-wood" || pattern === "blackwood" || pattern === "tropical-wood") {
+    const lines = pattern === "blackwood" ? 20 : 9;
+    for (let index = 0; index < lines; index += 1) {
+      const y = (index / lines) * size;
+      ctx.strokeStyle = pattern === "blackwood" ? "rgba(255,255,255,0.08)" : "rgba(60,32,16,0.28)";
+      ctx.lineWidth = pattern === "rustic" ? 3 : 1.4;
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      for (let x = 0; x <= size; x += 8) ctx.lineTo(x, y + Math.sin((x + seed) * (pattern === "tropical-wood" ? 0.04 : 0.1)) * (pattern === "rustic" ? 6 : 3));
+      ctx.stroke();
+    }
+    if (pattern === "vintage-wood") {
+      ctx.fillStyle = "rgba(40,24,12,0.18)";
+      ctx.fillRect(8, 18, size - 16, 3);
+      ctx.fillRect(14, 70, size - 28, 2);
+    }
+  }
+  if (pattern === "quartz" || pattern === "polished" || pattern === "mountain-stone") {
+    for (let index = 0; index < (pattern === "mountain-stone" ? 40 : 12); index += 1) {
+      ctx.strokeStyle = pattern === "quartz" ? "rgba(255,255,255,0.45)" : "rgba(40,36,32,0.22)";
+      ctx.beginPath();
+      const x = hash(seed + index) * size;
+      const y = hash(seed + index * 2) * size;
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + 10, y + 4);
+      ctx.lineTo(x + 4, y + 12);
+      ctx.closePath();
+      ctx.stroke();
+    }
+    if (pattern === "polished") {
+      ctx.fillStyle = "rgba(255,255,255,0.18)";
+      ctx.fillRect(0, 10, size, 8);
+    }
+  }
+  if (pattern === "platinum" || pattern === "titanium" || pattern === "black-steel") {
+    for (let x = 0; x < size; x += pattern === "black-steel" ? 7 : 4) {
+      ctx.strokeStyle = pattern === "platinum" ? "rgba(255,255,255,0.35)" : "rgba(255,255,255,0.12)";
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x + (pattern === "titanium" ? 16 : 0), size);
+      ctx.stroke();
+    }
+  }
+  if (pattern === "iridescent" || pattern === "smoked-glass" || pattern === "holo-glass") {
+    ctx.strokeStyle = pattern === "iridescent" ? "rgba(180,120,255,0.45)" : pattern === "holo-glass" ? "rgba(80,220,255,0.45)" : "rgba(255,255,255,0.18)";
+    ctx.lineWidth = 2;
+    for (let index = 0; index < 5; index += 1) {
+      ctx.beginPath();
+      ctx.moveTo(0, 16 + index * 22);
+      ctx.lineTo(size, 4 + index * 22);
+      ctx.stroke();
+    }
+  }
+  if (pattern === "blossom" || pattern === "flowers" || pattern === "bamboo-garden" || pattern === "midnight-garden" || pattern === "enchanted") {
+    for (let index = 0; index < 10; index += 1) {
+      const x = hash(seed + index) * size;
+      const y = hash(seed + index * 4) * size;
+      ctx.fillStyle = pattern === "blossom" ? "rgba(220,120,150,0.45)" : pattern === "midnight-garden" ? "rgba(180,210,230,0.28)" : "rgba(70,120,60,0.35)";
+      ctx.beginPath();
+      ctx.ellipse(x, y, pattern === "bamboo-garden" ? 2 : 5, pattern === "bamboo-garden" ? 12 : 3, index, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  if (pattern === "dark-magic" || pattern === "cosmic-energy" || pattern === "portal") {
+    ctx.strokeStyle = pattern === "cosmic-energy" ? "rgba(140,180,255,0.5)" : "rgba(210,160,255,0.45)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(size * 0.5, size * 0.5, 18, 0, Math.PI * 2);
+    ctx.arc(size * 0.5, size * 0.5, 32, 0, Math.PI * 1.4);
+    ctx.stroke();
+  }
+  if (pattern === "divine") {
+    ctx.strokeStyle = "rgba(255,236,180,0.45)";
+    for (let index = 0; index < 8; index += 1) {
+      const angle = (index / 8) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.moveTo(size / 2, size / 2);
+      ctx.lineTo(size / 2 + Math.cos(angle) * 50, size / 2 + Math.sin(angle) * 50);
+      ctx.stroke();
+    }
+  }
+  if (pattern === "frozen-kingdom" || pattern === "atlantis") {
+    ctx.strokeStyle = pattern === "atlantis" ? "rgba(180,240,245,0.4)" : "rgba(255,255,255,0.45)";
+    for (let index = 0; index < 6; index += 1) {
+      ctx.beginPath();
+      ctx.moveTo(hash(seed + index) * size, size);
+      ctx.lineTo(hash(seed + index + 2) * size, 0);
+      ctx.stroke();
+    }
+  }
+  if (pattern === "abstract-art") {
+    ctx.fillStyle = "rgba(180,80,90,0.28)";
+    ctx.beginPath();
+    ctx.ellipse(size * 0.35, size * 0.4, 22, 14, 0.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "rgba(40,80,120,0.25)";
+    ctx.fillRect(size * 0.55, size * 0.2, 28, 46);
+  }
+
   return canvas.toDataURL("image/png");
 }
 
@@ -806,6 +907,184 @@ export function paintBackground(scene: string, width: number, height: number) {
     ctx.beginPath();
     ctx.arc(width * 0.62, height * 0.48, 40, 0, Math.PI * 1.4);
     ctx.stroke();
+
+  } else if (scene === "bamboo-grove") {
+    fill("#d5e6c8", "#6f8f62");
+    ctx.fillStyle = "#3f6a38";
+    for (let index = 0; index < 12; index += 1) ctx.fillRect(width * (0.04 + index * 0.08), height * 0.18, 8, height * 0.7);
+  } else if (scene === "tea-house") {
+    fill("#f3e2c4", "#c8a36a");
+    ctx.fillStyle = "#7a3b28";
+    ctx.fillRect(width * 0.22, height * 0.42, width * 0.56, height * 0.36);
+    ctx.beginPath();
+    ctx.moveTo(width * 0.16, height * 0.44);
+    ctx.lineTo(width * 0.5, height * 0.22);
+    ctx.lineTo(width * 0.84, height * 0.44);
+    ctx.fill();
+  } else if (scene === "throne-room") {
+    fill("#f0dfb8", "#8a6840");
+    ctx.fillStyle = "#d6b04a";
+    ctx.fillRect(width * 0.42, height * 0.38, width * 0.16, height * 0.34);
+    ctx.fillRect(width * 0.36, height * 0.3, width * 0.28, 16);
+  } else if (scene === "dungeon") {
+    fill("#3a342e", "#12100e");
+    ctx.strokeStyle = "#6a5a4a";
+    ctx.strokeRect(width * 0.2, height * 0.25, width * 0.6, height * 0.55);
+    ctx.fillStyle = "rgba(255,160,60,0.7)";
+    ctx.beginPath();
+    ctx.arc(width * 0.28, height * 0.4, 8, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (scene === "moon") {
+    fill("#1a2038", "#070910");
+    ctx.fillStyle = "#e6e2d4";
+    ctx.beginPath();
+    ctx.arc(width * 0.7, height * 0.28, 48, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (scene === "asteroid") {
+    fill("#141820", "#050608");
+    ctx.fillStyle = "#6a645c";
+    for (let index = 0; index < 9; index += 1) {
+      ctx.beginPath();
+      ctx.ellipse((index * 97) % width, (index * 53) % height, 16, 10, index, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (scene === "rainy-street") {
+    fill("#2a3344", "#0c1016");
+    ctx.strokeStyle = "rgba(180,210,230,0.45)";
+    for (let index = 0; index < 18; index += 1) {
+      ctx.beginPath();
+      ctx.moveTo(index * 40, 0);
+      ctx.lineTo(index * 40 - 12, height);
+      ctx.stroke();
+    }
+  } else if (scene === "harbor") {
+    fill("#f0c9a0", "#3d6d84");
+    ctx.fillStyle = "#2c4a5c";
+    ctx.fillRect(0, height * 0.62, width, height * 0.38);
+    ctx.fillStyle = "#d9d3c8";
+    ctx.fillRect(width * 0.2, height * 0.4, 8, height * 0.24);
+    ctx.fillRect(width * 0.55, height * 0.34, 8, height * 0.3);
+  } else if (scene === "volcano") {
+    fill("#3a2420", "#120c0c");
+    ctx.fillStyle = "#5a3028";
+    ctx.beginPath();
+    ctx.moveTo(width * 0.2, height);
+    ctx.lineTo(width * 0.5, height * 0.28);
+    ctx.lineTo(width * 0.82, height);
+    ctx.fill();
+    ctx.fillStyle = "#ff8a3a";
+    ctx.beginPath();
+    ctx.arc(width * 0.5, height * 0.3, 10, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (scene === "meadow") {
+    fill("#d7ebf6", "#8fbf72");
+    ctx.fillStyle = "#f0d36a";
+    for (let index = 0; index < 14; index += 1) ctx.fillRect((index * 67) % width, height * 0.62 + (index % 3) * 16, 4, 4);
+  } else if (scene === "waterfall") {
+    fill("#d5e6ee", "#6f8f78");
+    ctx.fillStyle = "#eef7fb";
+    ctx.fillRect(width * 0.42, height * 0.12, width * 0.16, height * 0.7);
+  } else if (scene === "lavender") {
+    fill("#efe6f6", "#8d78b0");
+    ctx.strokeStyle = "#6d5a96";
+    for (let index = 0; index < 16; index += 1) {
+      ctx.beginPath();
+      ctx.moveTo(index * (width / 16), height);
+      ctx.lineTo(index * (width / 16) + 8, height * 0.45);
+      ctx.stroke();
+    }
+  } else if (scene === "northern-lights") {
+    fill("#0c1830", "#050814");
+    ctx.strokeStyle = "rgba(90,230,170,0.55)";
+    ctx.lineWidth = 10;
+    ctx.beginPath();
+    ctx.moveTo(0, height * 0.3);
+    ctx.bezierCurveTo(width * 0.3, height * 0.1, width * 0.6, height * 0.45, width, height * 0.2);
+    ctx.stroke();
+  } else if (scene === "canyon") {
+    fill("#f0c9a0", "#8a4a32");
+    ctx.fillStyle = "#a85a3c";
+    ctx.fillRect(0, height * 0.2, width * 0.28, height);
+    ctx.fillRect(width * 0.72, height * 0.16, width * 0.28, height);
+  } else if (scene === "haunted-manor") {
+    fill("#2a2438", "#0c0a12");
+    ctx.fillStyle = "#1a1622";
+    ctx.fillRect(width * 0.28, height * 0.32, width * 0.44, height * 0.5);
+    ctx.fillStyle = "#f0d48a";
+    ctx.fillRect(width * 0.58, height * 0.46, 16, 20);
+  } else if (scene === "crystal-cavern") {
+    fill("#2a1840", "#0c0816");
+    ctx.fillStyle = "rgba(140,220,255,0.55)";
+    for (let index = 0; index < 8; index += 1) {
+      ctx.beginPath();
+      ctx.moveTo(width * (0.1 + index * 0.1), height * 0.7);
+      ctx.lineTo(width * (0.14 + index * 0.1), height * 0.28);
+      ctx.lineTo(width * (0.18 + index * 0.1), height * 0.7);
+      ctx.fill();
+    }
+  } else if (scene === "sky-islands") {
+    fill("#b9d7f0", "#e7f2fb");
+    ctx.fillStyle = "#7ea36a";
+    ctx.beginPath();
+    ctx.ellipse(width * 0.3, height * 0.42, 50, 16, 0, 0, Math.PI * 2);
+    ctx.ellipse(width * 0.68, height * 0.58, 60, 18, 0, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (scene === "clocktower") {
+    fill("#f0c9a0", "#3a4660");
+    ctx.fillStyle = "#2c3344";
+    ctx.fillRect(width * 0.42, height * 0.18, width * 0.16, height * 0.7);
+    ctx.fillStyle = "#f4efe4";
+    ctx.beginPath();
+    ctx.arc(width * 0.5, height * 0.32, 16, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (scene === "rain-window") {
+    fill("#d9c7b0", "#8d7a68");
+    ctx.strokeStyle = "rgba(255,255,255,0.45)";
+    ctx.strokeRect(width * 0.18, height * 0.14, width * 0.64, height * 0.7);
+    for (let index = 0; index < 12; index += 1) {
+      ctx.beginPath();
+      ctx.moveTo(width * 0.22 + index * 28, height * 0.18);
+      ctx.lineTo(width * 0.2 + index * 28, height * 0.78);
+      ctx.stroke();
+    }
+  } else if (scene === "marble-hall") {
+    fill("#f7f4ee", "#d5d0c8");
+    ctx.fillStyle = "#ece8e2";
+    for (let index = 0; index < 5; index += 1) ctx.fillRect(width * (0.08 + index * 0.18), height * 0.16, 24, height * 0.7);
+  } else if (scene === "lantern-festival") {
+    fill("#2a1830", "#0c0812");
+    ctx.fillStyle = "#f0b45a";
+    for (let index = 0; index < 8; index += 1) {
+      ctx.beginPath();
+      ctx.ellipse(width * (0.1 + index * 0.11), height * (0.28 + (index % 3) * 0.08), 10, 14, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (scene === "observatory") {
+    fill("#12182c", "#05070e");
+    ctx.fillStyle = "#d9d3c8";
+    ctx.beginPath();
+    ctx.arc(width * 0.5, height * 0.62, 70, Math.PI, 0);
+    ctx.fill();
+  } else if (scene === "workshop") {
+    fill("#e7d3b4", "#8a6848");
+    ctx.fillStyle = "#5a4030";
+    ctx.fillRect(width * 0.12, height * 0.58, width * 0.76, height * 0.16);
+  } else if (scene === "twilight-lake") {
+    fill("#f0b48a", "#3d5d78");
+    ctx.fillStyle = "#2c4a62";
+    ctx.fillRect(0, height * 0.58, width, height * 0.42);
+  } else if (scene === "coral-garden") {
+    fill("#7ec8d6", "#1f6a78");
+    ctx.strokeStyle = "#f0a090";
+    ctx.lineWidth = 4;
+    for (let index = 0; index < 7; index += 1) {
+      const x = width * (0.1 + index * 0.12);
+      ctx.beginPath();
+      ctx.moveTo(x, height * 0.8);
+      ctx.lineTo(x, height * 0.48);
+      ctx.lineTo(x - 12, height * 0.4);
+      ctx.stroke();
+    }
   } else if (scene === "minimal-studio") {
     fill("#f7f4ee", "#e7e1d6");
   } else {

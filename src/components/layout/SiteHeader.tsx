@@ -60,6 +60,13 @@ export function SiteHeader({
           </Link>
         </div>
       </div>
+      <nav className="page-shell flex gap-2 overflow-x-auto pb-2 md:hidden" aria-label="Разделы">
+        {primaryNav.map((item) => (
+          <Link key={item.href} href={item.href} className="shrink-0 rounded-full px-3 py-2 text-sm font-bold text-[var(--ink-soft)]">
+            {item.label}
+          </Link>
+        ))}
+      </nav>
     </header>
   );
 }

@@ -58,6 +58,31 @@ export type BoardPattern =
   | "infernal"
   | "celestial"
   | "plain-black"
+  | "rustic"
+  | "vintage-wood"
+  | "blackwood"
+  | "quartz"
+  | "polished"
+  | "platinum"
+  | "titanium"
+  | "black-steel"
+  | "iridescent"
+  | "smoked-glass"
+  | "holo-glass"
+  | "blossom"
+  | "flowers"
+  | "bamboo-garden"
+  | "mountain-stone"
+  | "tropical-wood"
+  | "midnight-garden"
+  | "dark-magic"
+  | "cosmic-energy"
+  | "divine"
+  | "enchanted"
+  | "frozen-kingdom"
+  | "atlantis"
+  | "portal"
+  | "abstract-art"
   | "matrix";
 
 export type PieceSilhouette =
@@ -100,6 +125,26 @@ export type PieceSilhouette =
   | "obsidian-piece"
   | "neon-piece"
   | "plasma"
+  | "royal-classic"
+  | "minimal-classic"
+  | "royal-silver"
+  | "royal-black"
+  | "japanese"
+  | "sakura-piece"
+  | "dynasty"
+  | "lightfantasy"
+  | "mythology"
+  | "magic-piece"
+  | "glass-piece"
+  | "gold-piece"
+  | "ceramic"
+  | "black-metal"
+  | "scifi"
+  | "mechanical"
+  | "quantum"
+  | "paper"
+  | "sculptural"
+  | "organic"
   | "liquid";
 
 export type BackgroundScene =
@@ -127,6 +172,31 @@ export type BackgroundScene =
   | "tropics"
   | "abstract"
   | "architecture"
+  | "bamboo-grove"
+  | "tea-house"
+  | "throne-room"
+  | "dungeon"
+  | "moon"
+  | "asteroid"
+  | "rainy-street"
+  | "harbor"
+  | "volcano"
+  | "meadow"
+  | "waterfall"
+  | "lavender"
+  | "northern-lights"
+  | "canyon"
+  | "haunted-manor"
+  | "crystal-cavern"
+  | "sky-islands"
+  | "clocktower"
+  | "rain-window"
+  | "marble-hall"
+  | "lantern-festival"
+  | "observatory"
+  | "workshop"
+  | "twilight-lake"
+  | "coral-garden"
   | "artwork";
 
 export type BoardDef = {
@@ -265,6 +335,31 @@ export const boards: BoardDef[] = [
   { id: "celestial", name: "Celestial", category: "Фантастика", pattern: "celestial", light: "#eef2fb", dark: "#243868", frame: "#142040", roughness: 0.3, metalness: 0.12, description: "Созвездия и тонкие небесные линии." },
   { id: "minimal-black", name: "Minimalist Black", category: "Современные", pattern: "plain-black", light: "#d8d6d2", dark: "#2a2a2c", frame: "#141416", roughness: 0.55, metalness: 0.04, description: "Тёмная доска без рисунка." },
   { id: "digital-matrix", name: "Digital Matrix", category: "Современные", pattern: "matrix", light: "#dff3e6", dark: "#163828", frame: "#0c2018", roughness: 0.34, metalness: 0.2, description: "Зелёные цифровые столбцы." },
+  { id: "rustic-wood", name: "Rustic Wood", category: "Дерево", pattern: "rustic", light: "#e4c49a", dark: "#6d4a30", frame: "#43301e", roughness: 0.68, metalness: 0.03, description: "Грубое дерево с широкими трещинами." },
+  { id: "vintage-wood", name: "Vintage Wood", category: "Дерево", pattern: "vintage-wood", light: "#dcc4a0", dark: "#5c4030", frame: "#342418", roughness: 0.6, metalness: 0.04, description: "Состаренное дерево с потёртыми полосами." },
+  { id: "blackwood", name: "Blackwood", category: "Дерево", pattern: "blackwood", light: "#d2c2aa", dark: "#2c2622", frame: "#141210", roughness: 0.4, metalness: 0.08, description: "Почти чёрная древесина с тонким волокном." },
+  { id: "quartz", name: "Quartz", category: "Камень", pattern: "quartz", light: "#f4f1ea", dark: "#7d746c", frame: "#4a453f", roughness: 0.22, metalness: 0.1, description: "Кварц с молочными кристаллами." },
+  { id: "polished-stone", name: "Polished Stone", category: "Камень", pattern: "polished", light: "#e8e4dc", dark: "#5c5854", frame: "#343230", roughness: 0.16, metalness: 0.08, description: "Полированный камень с мягким бликом." },
+  { id: "platinum", name: "Platinum", category: "Металл", pattern: "platinum", light: "#f4f6f8", dark: "#6a7178", frame: "#3c4248", roughness: 0.18, metalness: 0.86, description: "Платина с холодным ровным блеском." },
+  { id: "titanium", name: "Titanium", category: "Металл", pattern: "titanium", light: "#e6eaee", dark: "#4a5560", frame: "#2a323a", roughness: 0.28, metalness: 0.74, description: "Титан с матовым металлическим следом." },
+  { id: "black-steel", name: "Black Steel", category: "Металл", pattern: "black-steel", light: "#d5d8dc", dark: "#2a2e32", frame: "#121416", roughness: 0.3, metalness: 0.7, description: "Чёрная сталь с редкими царапинами." },
+  { id: "iridescent-glass", name: "Iridescent Glass", category: "Стекло", pattern: "iridescent", light: "#f4eef8", dark: "#5a6f96", frame: "#34445c", roughness: 0.1, metalness: 0.18, description: "Переливающееся стекло с цветным краем." },
+  { id: "smoked-glass", name: "Smoked Glass", category: "Стекло", pattern: "smoked-glass", light: "#e8ecee", dark: "#4a5560", frame: "#2a3238", roughness: 0.2, metalness: 0.12, description: "Дымчатое стекло с приглушённым бликом." },
+  { id: "holographic-glass", name: "Holographic Glass", category: "Стекло", pattern: "holo-glass", light: "#eef8ff", dark: "#3d6f8a", frame: "#244858", roughness: 0.08, metalness: 0.2, description: "Голографическое стекло со световыми полосами." },
+  { id: "cherry-blossom-board", name: "Cherry Blossom", category: "Природа", pattern: "blossom", light: "#fbe8ee", dark: "#c46d82", frame: "#7a4050", roughness: 0.48, metalness: 0.03, description: "Лепестки вишни на тёплых клетках." },
+  { id: "flower-garden", name: "Flower Garden", category: "Природа", pattern: "flowers", light: "#f6e7d4", dark: "#6d8a48", frame: "#3e5428", roughness: 0.55, metalness: 0.02, description: "Садовые цветы и зелёные листья." },
+  { id: "bamboo-garden", name: "Bamboo Garden", category: "Природа", pattern: "bamboo-garden", light: "#efe6c4", dark: "#4f6d3c", frame: "#2c4022", roughness: 0.58, metalness: 0.03, description: "Бамбуковая роща на садовых клетках." },
+  { id: "mountain-stone", name: "Mountain Stone", category: "Природа", pattern: "mountain-stone", light: "#e4ddd2", dark: "#5c564e", frame: "#34302c", roughness: 0.66, metalness: 0.04, description: "Горный камень с грубой крошкой." },
+  { id: "tropical-wood", name: "Tropical Wood", category: "Природа", pattern: "tropical-wood", light: "#efd2a0", dark: "#6a4a28", frame: "#3e2a16", roughness: 0.5, metalness: 0.04, description: "Тропическое дерево с широким волокном." },
+  { id: "midnight-garden", name: "Midnight Garden", category: "Природа", pattern: "midnight-garden", light: "#d9e2ea", dark: "#243848", frame: "#142430", roughness: 0.42, metalness: 0.08, description: "Ночной сад и холодные листья." },
+  { id: "dark-magic", name: "Dark Magic", category: "Фантастика", pattern: "dark-magic", light: "#e6dcf0", dark: "#3a2458", frame: "#201434", roughness: 0.36, metalness: 0.16, description: "Тёмная магия и фиолетовые знаки." },
+  { id: "cosmic-energy", name: "Cosmic Energy", category: "Фантастика", pattern: "cosmic-energy", light: "#e8e4fb", dark: "#2a2468", frame: "#161440", roughness: 0.28, metalness: 0.2, description: "Космическая энергия и световые дуги." },
+  { id: "divine-light", name: "Divine Light", category: "Фантастика", pattern: "divine", light: "#fbf6e8", dark: "#b8923f", frame: "#7a6230", roughness: 0.24, metalness: 0.14, description: "Мягкий свет и золотые лучи." },
+  { id: "enchanted-forest", name: "Enchanted Forest", category: "Фантастика", pattern: "enchanted", light: "#e4f0dc", dark: "#2f5a40", frame: "#1a3426", roughness: 0.5, metalness: 0.06, description: "Зачарованный лес со светящимися точками." },
+  { id: "frozen-kingdom", name: "Frozen Kingdom", category: "Фантастика", pattern: "frozen-kingdom", light: "#eef6fb", dark: "#3d6480", frame: "#244458", roughness: 0.18, metalness: 0.12, description: "Ледяное королевство с кристаллами." },
+  { id: "atlantis", name: "Atlantis", category: "Фантастика", pattern: "atlantis", light: "#dceff2", dark: "#1f6a78", frame: "#124650", roughness: 0.26, metalness: 0.12, description: "Затонувший город и бирюзовая вода." },
+  { id: "magic-portal", name: "Magic Portal", category: "Фантастика", pattern: "portal", light: "#efe6fb", dark: "#4a2f78", frame: "#2a1a48", roughness: 0.22, metalness: 0.18, description: "Портал и кольца света." },
+  { id: "abstract-art", name: "Abstract Art", category: "Современные", pattern: "abstract-art", light: "#f6efe6", dark: "#6a4e62", frame: "#3e2c38", roughness: 0.4, metalness: 0.06, description: "Крупные цветовые пятна без повтора клеток." },
 ];
 
 export const pieceSets: PieceSetDef[] = [
@@ -308,6 +403,26 @@ export const pieceSets: PieceSetDef[] = [
   { id: "neon-set", name: "Neon", category: "Футуристические", silhouette: "neon-piece", white: "#f4fffc", black: "#1c3a40", roughness: 0.18, metalness: 0.4, description: "Световые контуры и неоновые рёбра." },
   { id: "plasma", name: "Plasma", category: "Футуристические", silhouette: "plasma", white: "#f4fbff", black: "#243048", roughness: 0.14, metalness: 0.36, description: "Плазменные кольца и светящиеся главы." },
   { id: "liquid-metal", name: "Liquid Metal", category: "Художественные", silhouette: "liquid", white: "#f4f1ea", black: "#2a2c30", roughness: 0.1, metalness: 0.74, description: "Текучие формы расплавленного металла." },
+  { id: "royal-classic", name: "Royal Classic", category: "Классические", silhouette: "royal-classic", white: "#f7f1e6", black: "#241e1a", roughness: 0.28, metalness: 0.1, description: "Парадная классика с широкой короной." },
+  { id: "minimal-classic", name: "Minimal Classic", category: "Классические", silhouette: "minimal-classic", white: "#f6f4ef", black: "#2a2c2e", roughness: 0.4, metalness: 0.04, description: "Спокойная классика с упрощённым силуэтом." },
+  { id: "royal-silver", name: "Royal Silver", category: "Королевские", silhouette: "royal-silver", white: "#f4f7fa", black: "#2a3036", roughness: 0.2, metalness: 0.55, description: "Серебряные королевские фигуры с высокой короной." },
+  { id: "royal-black", name: "Royal Black", category: "Королевские", silhouette: "royal-black", white: "#f3eee6", black: "#161412", roughness: 0.32, metalness: 0.18, description: "Тяжёлые чёрные королевские формы." },
+  { id: "japanese-set", name: "Japanese", category: "Японские", silhouette: "japanese", white: "#f4ead8", black: "#241c18", roughness: 0.36, metalness: 0.1, description: "Японские крыши, пояса и спокойный конь." },
+  { id: "sakura-set", name: "Sakura", category: "Японские", silhouette: "sakura-piece", white: "#fff6f8", black: "#3a2830", roughness: 0.34, metalness: 0.06, description: "Лепестки сакуры на коронах и пешках." },
+  { id: "dragon-dynasty", name: "Dragon Dynasty", category: "Фэнтези", silhouette: "dynasty", white: "#f3e6cc", black: "#2a1814", roughness: 0.38, metalness: 0.16, description: "Династия дракона с гребнями и длинным конём." },
+  { id: "light-fantasy", name: "Light Fantasy", category: "Фэнтези", silhouette: "lightfantasy", white: "#fffaf2", black: "#2a3140", roughness: 0.28, metalness: 0.08, description: "Светлое фэнтези с тонкими башнями." },
+  { id: "mythology", name: "Mythology", category: "Фэнтези", silhouette: "mythology", white: "#f6ecd8", black: "#2c241c", roughness: 0.3, metalness: 0.2, description: "Солнечные короны и мифический конь." },
+  { id: "magic-set", name: "Magic", category: "Фэнтези", silhouette: "magic-piece", white: "#f4eefc", black: "#2a2440", roughness: 0.22, metalness: 0.16, description: "Звёздные навершия и магический силуэт." },
+  { id: "glass-set", name: "Glass", category: "Материалы", silhouette: "glass-piece", white: "#f7fbff", black: "#2c3a48", roughness: 0.08, metalness: 0.12, description: "Стеклянные фигуры с прозрачным холодным контуром." },
+  { id: "gold-set", name: "Gold", category: "Материалы", silhouette: "gold-piece", white: "#f8efd2", black: "#3a2c16", roughness: 0.22, metalness: 0.62, description: "Золотые тяжёлые фигуры." },
+  { id: "ceramic", name: "Ceramic", category: "Материалы", silhouette: "ceramic", white: "#fffaf4", black: "#3a342e", roughness: 0.28, metalness: 0.04, description: "Керамика с округлыми плечами." },
+  { id: "black-metal", name: "Black Metal", category: "Материалы", silhouette: "black-metal", white: "#f0f2f4", black: "#1a1c1e", roughness: 0.26, metalness: 0.7, description: "Чёрный металл с острыми рёбрами." },
+  { id: "sci-fi", name: "Sci-Fi", category: "Футуристические", silhouette: "scifi", white: "#f4fbff", black: "#243848", roughness: 0.2, metalness: 0.42, description: "Научная фантастика с панелями и антеннами." },
+  { id: "mechanical", name: "Mechanical", category: "Футуристические", silhouette: "mechanical", white: "#eef2f4", black: "#24282c", roughness: 0.3, metalness: 0.58, description: "Механические суставы и шестерни." },
+  { id: "quantum", name: "Quantum", category: "Футуристические", silhouette: "quantum", white: "#f4f8ff", black: "#243050", roughness: 0.14, metalness: 0.36, description: "Квантовые кольца и светящиеся главы." },
+  { id: "paper-set", name: "Paper", category: "Художественные", silhouette: "paper", white: "#fbf7f0", black: "#2c2824", roughness: 0.62, metalness: 0.02, description: "Бумажные складки с ясным силуэтом." },
+  { id: "sculptural", name: "Sculptural", category: "Художественные", silhouette: "sculptural", white: "#f6f1ea", black: "#2a2826", roughness: 0.36, metalness: 0.08, description: "Скульптурные фигуры с широкими плечами." },
+  { id: "organic", name: "Organic", category: "Художественные", silhouette: "organic", white: "#f7f3ea", black: "#2c2824", roughness: 0.46, metalness: 0.04, description: "Органические изгибы и живой конь." },
 ];
 
 export const effects: EffectDef[] = [
@@ -373,6 +488,31 @@ export const backgrounds: BackgroundDef[] = [
   { id: "abstract", name: "Абстрактное пространство", category: "Студия", scene: "abstract", description: "Мягкие цветовые плоскости без предметов." },
   { id: "architecture", name: "Архитектурный интерьер", category: "Интерьер", scene: "architecture", description: "Бетон, лестница и высокий проём." },
   { id: "artwork", name: "Художественная композиция", category: "Студия", scene: "artwork", description: "Крупные мазки и спокойная рама." },
+  { id: "bamboo-grove", name: "Бамбуковая роща", category: "Япония", scene: "bamboo-grove", description: "Высокие стебли и мягкий зелёный свет." },
+  { id: "tea-house", name: "Чайный дом", category: "Япония", scene: "tea-house", description: "Низкая крыша и тёплый свет внутри." },
+  { id: "throne-room", name: "Тронный зал", category: "Интерьер", scene: "throne-room", description: "Высокий трон и золотые колонны." },
+  { id: "dungeon", name: "Подземелье", category: "Интерьер", scene: "dungeon", description: "Каменный свод и редкий факел." },
+  { id: "moon", name: "Луна", category: "Космос", scene: "moon", description: "Большой диск луны над тёмным горизонтом." },
+  { id: "asteroid", name: "Пояс астероидов", category: "Космос", scene: "asteroid", description: "Камни в холодном космосе." },
+  { id: "rainy-street", name: "Дождливая улица", category: "Город", scene: "rainy-street", description: "Мокрый асфальт и отражения фонарей." },
+  { id: "harbor", name: "Гавань", category: "Город", scene: "harbor", description: "Причал, мачты и вечерняя вода." },
+  { id: "volcano", name: "Вулкан", category: "Природа", scene: "volcano", description: "Тёмный склон и тёплое свечение." },
+  { id: "meadow", name: "Луг", category: "Природа", scene: "meadow", description: "Трава, цветы и светлое небо." },
+  { id: "waterfall", name: "Водопад", category: "Природа", scene: "waterfall", description: "Белая вода и мокрые скалы." },
+  { id: "lavender", name: "Лавандовое поле", category: "Природа", scene: "lavender", description: "Ряды лаванды до горизонта." },
+  { id: "northern-lights", name: "Северное сияние", category: "Природа", scene: "northern-lights", description: "Зелёные ленты в ночном небе." },
+  { id: "canyon", name: "Каньон", category: "Природа", scene: "canyon", description: "Красные стены и узкая полоса неба." },
+  { id: "haunted-manor", name: "Старинный особняк", category: "Фантастика", scene: "haunted-manor", description: "Тёмный дом и одно освещённое окно." },
+  { id: "crystal-cavern", name: "Кристальная пещера", category: "Фантастика", scene: "crystal-cavern", description: "Светящиеся кристаллы в своде." },
+  { id: "sky-islands", name: "Небесные острова", category: "Фантастика", scene: "sky-islands", description: "Острова над облаками." },
+  { id: "clocktower", name: "Часовая башня", category: "Город", scene: "clocktower", description: "Башня и вечернее небо." },
+  { id: "rain-window", name: "Окно в дождь", category: "Интерьер", scene: "rain-window", description: "Капли на стекле и тёплый интерьер." },
+  { id: "marble-hall", name: "Мраморный зал", category: "Интерьер", scene: "marble-hall", description: "Светлый мрамор и высокие арки." },
+  { id: "lantern-festival", name: "Праздник фонарей", category: "Япония", scene: "lantern-festival", description: "Тёплые фонари над тёмной улицей." },
+  { id: "observatory", name: "Обсерватория", category: "Космос", scene: "observatory", description: "Купол и открытое звёздное небо." },
+  { id: "workshop", name: "Мастерская", category: "Интерьер", scene: "workshop", description: "Верстак, инструменты и тёплый свет." },
+  { id: "twilight-lake", name: "Озеро в сумерках", category: "Природа", scene: "twilight-lake", description: "Тихая вода и последние краски неба." },
+  { id: "coral-garden", name: "Коралловый сад", category: "Природа", scene: "coral-garden", description: "Кораллы под прозрачной водой." },
 ];
 
 export const materials: MaterialDef[] = [
@@ -419,6 +559,14 @@ export const themes: ThemeDef[] = [
   { id: "black-gold", name: "Black & Gold", boardId: "ebony", pieceSetId: "imperial", backgroundId: "royal-palace", paletteId: "obsidian-black", description: "Чёрное дерево, парадные фигуры и тёплый дворец." },
   { id: "cyberpunk-night", name: "Cyberpunk Night", boardId: "cyberpunk", pieceSetId: "cyberpunk", backgroundId: "night-city", paletteId: "neon-cyber", description: "Неоновая доска, киберфигуры и ночной город." },
   { id: "crystal-palace", name: "Crystal Palace", boardId: "glass", pieceSetId: "crystal", backgroundId: "minimal-studio", paletteId: "arctic-blue", description: "Стеклянная доска и гранёные кристаллические фигуры." },
+  { id: "sakura-garden", name: "Sakura Garden", boardId: "cherry-blossom-board", pieceSetId: "sakura-set", backgroundId: "lantern-festival", paletteId: "sakura-pink", description: "Вишнёвая доска, фигуры сакуры и праздник фонарей." },
+  { id: "frozen-court", name: "Frozen Court", boardId: "frozen-kingdom", pieceSetId: "glass-set", backgroundId: "twilight-lake", paletteId: "arctic-blue", description: "Ледяное королевство и стеклянные фигуры." },
+  { id: "atlantis-deep", name: "Atlantis Deep", boardId: "atlantis", pieceSetId: "ceramic", backgroundId: "coral-garden", paletteId: "ocean-turquoise", description: "Затонувший город и керамические фигуры." },
+  { id: "quantum-night", name: "Quantum Night", boardId: "cosmic-energy", pieceSetId: "quantum", backgroundId: "observatory", paletteId: "cosmic-violet", description: "Космическая доска и квантовые фигуры." },
+  { id: "royal-silver-hall", name: "Royal Silver Hall", boardId: "platinum", pieceSetId: "royal-silver", backgroundId: "marble-hall", paletteId: "silver-mist", description: "Платиновая доска и серебряные королевские фигуры." },
+  { id: "enchanted-path", name: "Enchanted Path", boardId: "enchanted-forest", pieceSetId: "light-fantasy", backgroundId: "sky-islands", paletteId: "forest-green", description: "Зачарованный лес и светлое фэнтези." },
+  { id: "paper-studio", name: "Paper Studio", boardId: "abstract-art", pieceSetId: "paper-set", backgroundId: "workshop", paletteId: "ivory", description: "Абстрактная доска и бумажные фигуры." },
+  { id: "divine-marble", name: "Divine Marble", boardId: "divine-light", pieceSetId: "mythology", backgroundId: "throne-room", paletteId: "champagne-gold", description: "Светлая доска, мифологические фигуры и тронный зал." },
 ];
 
 export const pieceTypes = ["k", "q", "r", "b", "n", "p"] as const;
@@ -445,6 +593,49 @@ export function themeById(id: string) {
 
 export function materialById(id: string) {
   return materials.find((item) => item.id === id) ?? materials[0];
+}
+
+export const lightingPresets = [
+  { id: "studio", name: "Студия", description: "Ровный свет для спокойной партии." },
+  { id: "warm", name: "Тёплый", description: "Тёплый ключевой свет и мягкие тени." },
+  { id: "cool", name: "Холодный", description: "Холодный заполняющий свет." },
+  { id: "dramatic", name: "Драматичный", description: "Сильный боковой свет и глубокие тени." },
+  { id: "soft", name: "Мягкий", description: "Рассеянный свет без резких бликов." },
+];
+
+export const cameraPresets = [
+  { id: "classic", name: "Классика", theta: 0, phi: 0.7, radius: 16.2 },
+  { id: "high", name: "Сверху", theta: 0, phi: 0.38, radius: 15.4 },
+  { id: "low", name: "Низко", theta: 0, phi: 1.05, radius: 16.8 },
+  { id: "close", name: "Близко", theta: 0, phi: 0.62, radius: 14.2 },
+];
+
+export const soundPacks = [
+  { id: "wood", name: "Дерево", description: "Короткий деревянный стук фигуры." },
+  { id: "glass", name: "Стекло", description: "Высокий стеклянный тон." },
+  { id: "digital", name: "Цифра", description: "Сухой электронный щелчок." },
+];
+
+export const qualityLevels = [
+  { id: "high", name: "Высокое" },
+  { id: "balanced", name: "Сбалансированное" },
+  { id: "low", name: "Экономное" },
+];
+
+export function lightingById(id: string) {
+  return lightingPresets.find((item) => item.id === id) ?? lightingPresets[0];
+}
+
+export function cameraPresetById(id: string) {
+  return cameraPresets.find((item) => item.id === id) ?? cameraPresets[0];
+}
+
+export function qualityById(id: string) {
+  return qualityLevels.find((item) => item.id === id) ?? qualityLevels[1];
+}
+
+export function soundPackById(id: string) {
+  return soundPacks.find((item) => item.id === id) ?? soundPacks[0];
 }
 
 export function effectById(id: string, group: EffectDef["group"]) {

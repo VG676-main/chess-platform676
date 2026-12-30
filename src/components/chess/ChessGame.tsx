@@ -15,6 +15,8 @@ import { PieceMark } from "@/components/customize/PieceMark";
 import { BoardEffects } from "@/components/chess/BoardEffects";
 import { Card } from "@/components/ui/Card";
 import { boardById, pieceSetById } from "@/lib/customize/catalog";
+import { effectIntensityFor } from "@/lib/customize/appearance";
+import { playChessSound } from "@/lib/customize/sounds";
 import { boardTextureUrl } from "@/lib/customize/textures";
 import {
   readBoardMode,
@@ -247,6 +249,22 @@ export function ChessGame({
     !submitting &&
     (!playerColor || view.turn === playerColor);
   const lastMove = view.history.at(-1);
+  const heardMoves = useRef(view.history.length);
+  useEffect(() => {
+    if (view.history.length <= heardMoves.current) {
+      heardMoves.current = view.history.length;
+      return;
+    }
+    heardMoves.current = view.history.length;
+    const played = view.history.at(-1);
+    if (!played) return;
+    if (view.outcome.kind !== "playing" && view.outcome.kind !== "check") playChessSound("end", appearance);
+    else if (view.checkKing) playChessSound("check", appearance);
+    else if (played.captured) playChessSound("capture", appearance);
+    else if (played.flags.includes("k") || played.flags.includes("q")) playChessSound("castle", appearance);
+    else if (played.promotion) playChessSound("promote", appearance);
+    else playChessSound("move", appearance);
+  }, [appearance, view.checkKing, view.history, view.outcome.kind]);
   const captureSquare = lastMove?.captured
     ? lastMove.flags.includes("e")
       ? (`${lastMove.to[0]}${lastMove.from[1]}` as Square)
@@ -672,7 +690,7 @@ export function ChessGame({
                 checkEffectId={appearance.checkEffectId}
                 mateEffectId={appearance.mateEffectId}
                 environmentEffectId={appearance.environmentEffectId}
-                intensity={appearance.effectIntensity}
+                intensity={effectIntensityFor(appearance)}
                 accent={appearance.colors.accent}
               />
             </div>

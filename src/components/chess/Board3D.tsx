@@ -39,7 +39,8 @@ import {
 import { createPieceKit, createPieceMesh } from "@/components/chess/piece-models";
 import { useAppearance } from "@/components/customize/AppearanceProvider";
 import { BoardEffects } from "@/components/chess/BoardEffects";
-import { boardById, materialById, pieceSetById } from "@/lib/customize/catalog";
+import { boardById, cameraPresetById, materialById, pieceSetById } from "@/lib/customize/catalog";
+import { persistAppearance } from "@/components/customize/AppearanceProvider";
 import { boardTextureUrl } from "@/lib/customize/textures";
 import { TextureLoader } from "three";
 
@@ -154,7 +155,16 @@ export function Board3D({
 
   const apiRef = useRef<{
     sync: () => void;
-    setCamera: (next: { theta?: number; phi?: number; radius?: number; reset?: boolean }) => void;
+    setCamera: (next: {
+      theta?: number;
+      phi?: number;
+      radius?: number;
+      reset?: boolean;
+      thetaAbs?: number;
+      phiAbs?: number;
+      radiusAbs?: number;
+    }) => void;
+    readCamera: () => { theta: number; phi: number; radius: number };
   } | null>(null);
 
   useEffect(() => {
@@ -177,11 +187,14 @@ export function Board3D({
       host.textContent = "Объёмная доска недоступна в этом браузере. Переключитесь на 2D.";
       return;
     }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 1.5));
+    const startQuality = propsRef.current.appearance.qualityId;
+    renderer.setPixelRatio(
+      Math.min(window.devicePixelRatio || 1, startQuality === "low" ? 1 : startQuality === "high" ? 2 : mobile ? 1.25 : 1.5),
+    );
     renderer.outputColorSpace = SRGBColorSpace;
     renderer.toneMapping = ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.08;
-    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.enabled = startQuality !== "low";
     renderer.shadowMap.type = PCFShadowMap;
     renderer.domElement.style.display = "block";
     renderer.domElement.style.width = "100%";
@@ -190,8 +203,10 @@ export function Board3D({
     renderer.domElement.setAttribute("aria-label", "Объёмная шахматная доска");
     host.appendChild(renderer.domElement);
 
-    scene.add(new AmbientLight("#fff6ea", 0.38));
-    scene.add(new HemisphereLight("#fff8ee", "#6a5644", 0.62));
+    const ambient = new AmbientLight("#fff6ea", 0.38);
+    const hemi = new HemisphereLight("#fff8ee", "#6a5644", 0.62);
+    scene.add(ambient);
+    scene.add(hemi);
     const key = new DirectionalLight("#fff1dc", 2.35);
     key.position.set(5.2, 9.4, 4.6);
     key.castShadow = true;
@@ -210,6 +225,36 @@ export function Board3D({
     const rim = new DirectionalLight("#ffe7c8", 0.28);
     rim.position.set(0, 3, -6);
     scene.add(rim);
+
+    function applyLighting(id: string) {
+      if (id === "warm") {
+        ambient.intensity = 0.32;
+        key.intensity = 2.6;
+        key.color.set("#ffd7a8");
+        fill.intensity = 0.28;
+      } else if (id === "cool") {
+        ambient.intensity = 0.4;
+        key.intensity = 1.8;
+        key.color.set("#e7f2ff");
+        fill.intensity = 0.7;
+      } else if (id === "dramatic") {
+        ambient.intensity = 0.16;
+        key.intensity = 3.1;
+        key.color.set("#fff1dc");
+        fill.intensity = 0.18;
+      } else if (id === "soft") {
+        ambient.intensity = 0.62;
+        key.intensity = 1.4;
+        key.color.set("#fff6ea");
+        fill.intensity = 0.5;
+      } else {
+        ambient.intensity = 0.38;
+        key.intensity = 2.35;
+        key.color.set("#fff1dc");
+        fill.intensity = 0.42;
+      }
+    }
+    applyLighting(propsRef.current.appearance.lightingId);
 
     const board = new Group();
     scene.add(board);
@@ -317,7 +362,9 @@ export function Board3D({
       clearcoat: 0.45,
       clearcoatRoughness: 0.28,
     });
-    let kit = createPieceKit(mobile ? 16 : 24, activeSilhouette);
+    const segmentsFor = (quality: string) => (quality === "low" ? 12 : quality === "high" ? (mobile ? 20 : 32) : mobile ? 16 : 24);
+    let activeQuality = propsRef.current.appearance.qualityId;
+    let kit = createPieceKit(segmentsFor(activeQuality), activeSilhouette);
     const pieceRoot = new Group();
     board.add(pieceRoot);
     const live = new Map<string, AnimPiece>();
@@ -725,12 +772,24 @@ export function Board3D({
     apiRef.current = {
       sync() {
         const nextSilhouette = pieceSetById(propsRef.current.appearance.pieceSetId).silhouette;
-        if (nextSilhouette !== activeSilhouette) {
+        const nextQuality = propsRef.current.appearance.qualityId;
+        if (nextSilhouette !== activeSilhouette || nextQuality !== activeQuality) {
           activeSilhouette = nextSilhouette;
+          activeQuality = nextQuality;
           for (const piece of live.values()) pieceRoot.remove(piece.group);
           live.clear();
           kit.dispose();
-          kit = createPieceKit(mobile ? 16 : 24, activeSilhouette);
+          kit = createPieceKit(segmentsFor(activeQuality), activeSilhouette);
+        }
+        applyLighting(propsRef.current.appearance.lightingId);
+        const quality = propsRef.current.appearance.qualityId;
+        const pixelCap = quality === "low" ? 1 : quality === "high" ? 2 : mobile ? 1.25 : 1.5;
+        const nextRatio = Math.min(window.devicePixelRatio || 1, pixelCap);
+        renderer.shadowMap.enabled = quality !== "low";
+        key.castShadow = quality !== "low";
+        if (renderer.getPixelRatio() !== nextRatio) {
+          renderer.setPixelRatio(nextRatio);
+          resize();
         }
         applySquareTheme();
         syncLabels();
@@ -740,15 +799,24 @@ export function Board3D({
       },
       setCamera(next) {
         if (next.reset) {
-          cameraState.theta = cameraSide(propsRef.current.orientation);
-          cameraState.phi = propsRef.current.mode === "hybrid" ? 0.5 : 0.7;
-          cameraState.radius = propsRef.current.mode === "hybrid" ? 15.6 : 16.2;
+          const saved = propsRef.current.appearance;
+          const preset = cameraPresetById(saved.cameraPresetId);
+          cameraState.theta = cameraSide(propsRef.current.orientation) + (saved.cameraTheta ?? preset.theta);
+          cameraState.phi = saved.cameraPhi ?? (propsRef.current.mode === "hybrid" ? 0.5 : preset.phi);
+          cameraState.radius = saved.cameraRadius ?? (propsRef.current.mode === "hybrid" ? 15.6 : preset.radius);
+        } else if (next.thetaAbs !== undefined || next.phiAbs !== undefined || next.radiusAbs !== undefined) {
+          if (next.thetaAbs !== undefined) cameraState.theta = next.thetaAbs;
+          if (next.phiAbs !== undefined) cameraState.phi = next.phiAbs;
+          if (next.radiusAbs !== undefined) cameraState.radius = next.radiusAbs;
         } else {
           if (next.theta) cameraState.theta += next.theta;
           if (next.phi) cameraState.phi = Math.min(1.22, Math.max(0.28, cameraState.phi + next.phi));
           if (next.radius) cameraState.radius = Math.min(18.5, Math.max(7.4, cameraState.radius + next.radius));
         }
         invalidate();
+      },
+      readCamera() {
+        return { theta: cameraState.theta, phi: cameraState.phi, radius: cameraState.radius };
       },
     };
 
@@ -816,7 +884,7 @@ export function Board3D({
 
   useEffect(() => {
     apiRef.current?.setCamera({ reset: true });
-  }, [orientation, mode]);
+  }, [orientation, mode, appearance.cameraPresetId, appearance.cameraTheta, appearance.cameraPhi, appearance.cameraRadius]);
 
   return (
     <div className="grid gap-2">
@@ -834,7 +902,7 @@ export function Board3D({
           checkEffectId={appearance.checkEffectId}
           mateEffectId={appearance.mateEffectId}
           environmentEffectId={appearance.environmentEffectId}
-          intensity={appearance.effectIntensity}
+          intensity={appearance.qualityId === "low" ? Math.min(appearance.effectIntensity, 28) : appearance.effectIntensity}
           accent={appearance.colors.accent}
         />
       </div>
@@ -863,6 +931,22 @@ export function Board3D({
         </button>
         <button type="button" className="btn btn-secondary" onClick={() => apiRef.current?.setCamera({ reset: true })}>
           Исходный вид
+        </button>
+        <button
+          type="button"
+          className="btn btn-secondary"
+          onClick={() => {
+            const view = apiRef.current?.readCamera();
+            if (!view) return;
+            void persistAppearance({
+              ...appearance,
+              cameraTheta: view.theta - cameraSide(orientation),
+              cameraPhi: view.phi,
+              cameraRadius: view.radius,
+            });
+          }}
+        >
+          Сохранить камеру
         </button>
       </div>
     </div>

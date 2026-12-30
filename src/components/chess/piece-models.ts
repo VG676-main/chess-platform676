@@ -181,7 +181,7 @@ function knightGeometry(silhouette: PieceSilhouette) {
     shape.lineTo(-0.12, 0.42);
     shape.lineTo(-0.26, 0.28);
     shape.closePath();
-  } else if (silhouette === "darkfantasy" || silhouette === "gothic" || silhouette === "necromancer" || silhouette === "demon") {
+  } else if (silhouette === "darkfantasy" || silhouette === "gothic" || silhouette === "necromancer" || silhouette === "demon" || silhouette === "dynasty" || silhouette === "royal-black") {
     shape.moveTo(-0.16, 0.0);
     shape.lineTo(0.2, 0.0);
     shape.lineTo(0.24, 0.18);
@@ -192,7 +192,7 @@ function knightGeometry(silhouette: PieceSilhouette) {
     shape.lineTo(-0.1, 0.62);
     shape.lineTo(-0.24, 0.36);
     shape.closePath();
-  } else if (silhouette === "angel" || silhouette === "floral" || silhouette === "porcelain" || silhouette === "byzantine" || silhouette === "modern" || silhouette === "elf" || silhouette === "renaissance" || silhouette === "zen" || silhouette === "pearl" || silhouette === "liquid") {
+  } else if (silhouette === "angel" || silhouette === "floral" || silhouette === "porcelain" || silhouette === "byzantine" || silhouette === "modern" || silhouette === "elf" || silhouette === "renaissance" || silhouette === "zen" || silhouette === "pearl" || silhouette === "liquid" || silhouette === "sakura-piece" || silhouette === "lightfantasy" || silhouette === "ceramic" || silhouette === "organic" || silhouette === "mythology") {
     shape.moveTo(-0.18, 0.0);
     shape.lineTo(0.2, 0.0);
     shape.lineTo(0.22, 0.1);
@@ -203,7 +203,7 @@ function knightGeometry(silhouette: PieceSilhouette) {
     shape.quadraticCurveTo(-0.18, 0.8, -0.14, 0.6);
     shape.quadraticCurveTo(-0.32, 0.46, -0.18, 0.28);
     shape.closePath();
-  } else if (silhouette === "robotic" || silhouette === "holo" || silhouette === "neon-piece" || silhouette === "plasma") {
+  } else if (silhouette === "robotic" || silhouette === "holo" || silhouette === "neon-piece" || silhouette === "plasma" || silhouette === "scifi" || silhouette === "mechanical" || silhouette === "quantum") {
     shape.moveTo(-0.18, 0.0);
     shape.lineTo(0.2, 0.0);
     shape.lineTo(0.22, 0.16);
@@ -228,7 +228,7 @@ function knightGeometry(silhouette: PieceSilhouette) {
     shape.lineTo(-0.22, 0.34);
     shape.lineTo(-0.1, 0.16);
     shape.closePath();
-  } else if (silhouette === "minimal" || silhouette === "crystal" || silhouette === "ice-piece" || silhouette === "geometric" || silhouette === "diamond" || silhouette === "obsidian-piece") {
+  } else if (silhouette === "minimal" || silhouette === "crystal" || silhouette === "ice-piece" || silhouette === "geometric" || silhouette === "diamond" || silhouette === "obsidian-piece" || silhouette === "glass-piece" || silhouette === "paper" || silhouette === "magic-piece" || silhouette === "black-metal" || silhouette === "minimal-classic") {
     shape.moveTo(-0.14, 0.0);
     shape.lineTo(0.16, 0.0);
     shape.lineTo(0.18, 0.18);
@@ -239,7 +239,7 @@ function knightGeometry(silhouette: PieceSilhouette) {
     shape.lineTo(-0.18, 0.4);
     shape.lineTo(-0.12, 0.18);
     shape.closePath();
-  } else if (silhouette === "imperial" || silhouette === "marble" || silhouette === "royal" || silhouette === "jade-piece" || silhouette === "luxury" || silhouette === "vintage" || silhouette === "medieval" || silhouette === "dwarven") {
+  } else if (silhouette === "imperial" || silhouette === "marble" || silhouette === "royal" || silhouette === "jade-piece" || silhouette === "luxury" || silhouette === "vintage" || silhouette === "medieval" || silhouette === "dwarven" || silhouette === "royal-classic" || silhouette === "gold-piece" || silhouette === "sculptural" || silhouette === "japanese" || silhouette === "royal-silver") {
     shape.moveTo(-0.22, 0.0);
     shape.lineTo(0.24, 0.0);
     shape.lineTo(0.26, 0.1);
@@ -355,7 +355,15 @@ function usesFacetedBody(silhouette: PieceSilhouette) {
     silhouette === "neon-piece" ||
     silhouette === "plasma" ||
     silhouette === "necromancer" ||
-    silhouette === "demon"
+    silhouette === "demon" ||
+    silhouette === "glass-piece" ||
+    silhouette === "black-metal" ||
+    silhouette === "scifi" ||
+    silhouette === "mechanical" ||
+    silhouette === "quantum" ||
+    silhouette === "paper" ||
+    silhouette === "magic-piece" ||
+    silhouette === "royal-black"
   );
 }
 
