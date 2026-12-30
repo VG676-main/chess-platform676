@@ -4,8 +4,11 @@ import { withDatabase } from "@/server/db";
 
 export type MailResult = {
   delivered: boolean;
+  stored: boolean;
   storedForDevelopment: boolean;
 };
+
+export const VERIFICATION_SUBJECT = "Подтвердите почту на Larpchess";
 
 export async function absoluteUrl(pathname: string): Promise<string> {
   if (process.env.APP_URL) {
@@ -50,15 +53,25 @@ export async function sendMail(input: {
     });
 
     if (!response.ok) {
-      return { delivered: false, storedForDevelopment: false };
+      await storeMail(input);
+      return {
+        delivered: false,
+        stored: true,
+        storedForDevelopment: isDevelopmentMailboxEnabled(),
+      };
     }
-    return { delivered: true, storedForDevelopment: false };
+    return { delivered: true, stored: false, storedForDevelopment: false };
   }
 
-  if (!isDevelopmentMailboxEnabled()) {
-    return { delivered: false, storedForDevelopment: false };
-  }
+  await storeMail(input);
+  return {
+    delivered: false,
+    stored: true,
+    storedForDevelopment: isDevelopmentMailboxEnabled(),
+  };
+}
 
+async function storeMail(input: { to: string; subject: string; body: string }) {
   await withDatabase((prisma) =>
     prisma.emailOutbox.create({
       data: {
@@ -69,6 +82,22 @@ export async function sendMail(input: {
       },
     }),
   );
+}
 
-  return { delivered: false, storedForDevelopment: true };
+export async function pendingVerificationLink(email: string): Promise<string | null> {
+  const message = await withDatabase((prisma) =>
+    prisma.emailOutbox.findFirst({
+      where: { recipient: email, subject: VERIFICATION_SUBJECT },
+      orderBy: { createdAt: "desc" },
+    }),
+  );
+  if (!message) return null;
+  const match = message.body.match(/https?:\/\/\S+/);
+  if (!match) return null;
+  try {
+    const url = new URL(match[0]);
+    return `${url.pathname}${url.search}`;
+  } catch {
+    return null;
+  }
 }

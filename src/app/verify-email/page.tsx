@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { VerifyPanel } from "@/components/auth/VerifyPanel";
-import { isDevelopmentMailboxEnabled } from "@/server/mail";
+import { isDevelopmentMailboxEnabled, pendingVerificationLink } from "@/server/mail";
 import { getSessionAccount } from "@/server/session";
 
 export const metadata: Metadata = {
@@ -30,6 +30,8 @@ async function VerifyContent({
 }) {
   const session = await getSessionAccount();
   const params = await searchParams;
+  const pendingLink =
+    session && !session.emailVerified ? await pendingVerificationLink(session.email) : null;
 
   return (
     <>
@@ -37,6 +39,7 @@ async function VerifyContent({
         token={params.token ?? ""}
         email={session?.email ?? null}
         next={params.next ?? ""}
+        pendingLink={params.token ? null : pendingLink}
       />
       {isDevelopmentMailboxEnabled() ? (
         <p className="muted mx-auto mt-4 max-w-lg text-sm">
