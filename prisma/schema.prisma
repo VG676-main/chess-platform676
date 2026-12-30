@@ -49,6 +49,8 @@ model Account {
   botSeries          BotSeries[]
   botTournaments     BotTournament[]
   gameHistory        GameHistory[]
+  puzzleProgress     PuzzleProgress[]
+  puzzleDaily        PuzzleDaily[]
 
   @@map("accounts")
 }
@@ -320,6 +322,39 @@ model GameHistory {
   @@unique([accountId, source, sourceId])
   @@index([accountId, finishedAt])
   @@map("game_history")
+}
+
+model PuzzleProgress {
+  id         String    @id
+  accountId  String    @map("account_id")
+  puzzleId   String    @map("puzzle_id")
+  solved     Boolean   @default(false)
+  failed     Boolean   @default(false)
+  attempts   Int       @default(0)
+  bestTimeMs Int?      @map("best_time_ms")
+  lastMode   String    @default("untimed") @map("last_mode")
+  updatedAt  DateTime  @default(now()) @map("updated_at")
+  solvedAt   DateTime? @map("solved_at")
+  account    Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@unique([accountId, puzzleId])
+  @@index([accountId, updatedAt])
+  @@map("puzzle_progress")
+}
+
+model PuzzleDaily {
+  accountId String    @map("account_id")
+  day       String
+  puzzleId  String    @map("puzzle_id")
+  solved    Boolean   @default(false)
+  attempts  Int       @default(0)
+  timeMs    Int?      @map("time_ms")
+  mode      String    @default("untimed")
+  solvedAt  DateTime? @map("solved_at")
+  account   Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@id([accountId, day])
+  @@map("puzzle_daily")
 }
 
 model EmailOutbox {
